@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#09090b" media="(prefers-color-scheme: dark)">
+<meta name="format-detection" content="telephone=no">
+<title>전자주총 1차 테스트 데모</title>
+<meta name="claude:search" content="IR큐더스 전자주총 직원 교육용 1차 테스트 데모. 소속과 이름을 고른 뒤 주주총회 보통결의와 특별결의에 관한 15문항을 풀고 점수와 해설을 확인한다. 관리자 화면에서는 응시 현황, 응시 기록, 문항별 정답률을 본다. shadcn 스타일의 온라인 퀴즈, 시험, 평가 페이지.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
+<style>
+/* 레이아웃: shadcn(zinc) 토큰, 가운데 한 줄(최대 720px) 카드형 응시 화면 + 넓은(최대 1080px) 관리자 표 화면 */
+:root{--bg:#fff;--fg:#09090b;--card:#fff;--muted:#f4f4f5;--muted-fg:#71717a;--border:#e4e4e7;--primary:#18181b;--primary-fg:#fafafa;--ok:#15803d;--ok-bg:#f0fdf4;--bad:#dc2626;--bad-bg:#fef2f2;--ring:#a1a1aa;--radius:.5rem;--font:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#09090b;--fg:#fafafa;--card:#0c0c0f;--muted:#27272a;--muted-fg:#a1a1aa;--border:#27272a;--primary:#fafafa;--primary-fg:#18181b;--ok:#4ade80;--ok-bg:#052e16;--bad:#f87171;--bad-bg:#450a0a;--ring:#52525b}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#09090b;--fg:#fafafa;--card:#0c0c0f;--muted:#27272a;--muted-fg:#a1a1aa;--border:#27272a;--primary:#fafafa;--primary-fg:#18181b;--ok:#4ade80;--ok-bg:#052e16;--bad:#f87171;--bad-bg:#450a0a;--ring:#52525b}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--fg);font-family:var(--font);font-size:15px;line-height:1.6;-webkit-font-smoothing:antialiased}
+h1,h2,h3{text-wrap:balance;letter-spacing:-.02em;line-height:1.3;margin:0}
+p{margin:0}
+:focus-visible{outline:2px solid var(--ring);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<style>
+.top{border-bottom:1px solid var(--border);position:sticky;top:0;background:var(--bg);z-index:5}
+.top-in{max-width:1080px;margin:0 auto;padding:12px 16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.brand{font-weight:600;font-size:14px;display:flex;align-items:center;gap:8px}
+.brand i{width:22px;height:22px;border-radius:6px;background:var(--primary);display:inline-block}
+.sp{flex:1}
+.wrap{max-width:720px;margin:0 auto;padding:32px 16px 64px;display:flex;flex-direction:column;gap:20px}
+.wrap.wide{max-width:1080px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:calc(var(--radius) + 4px);box-shadow:0 1px 2px rgba(0,0,0,.05)}
+.card-h{padding:24px 24px 0;display:flex;flex-direction:column;gap:6px}
+.card-h h1{font-size:22px;font-weight:600}
+.card-h h2{font-size:17px;font-weight:600}
+.card-c{padding:24px;display:flex;flex-direction:column;gap:18px}
+.card-f{padding:0 24px 24px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.desc{color:var(--muted-fg);font-size:14px}
+.small{font-size:13px;color:var(--muted-fg)}
+label.lb{font-size:14px;font-weight:500;display:block;margin-bottom:6px}
+.field{display:flex;flex-direction:column}
+select.sel,input.inp{height:40px;width:100%;border:1px solid var(--border);border-radius:var(--radius);background:var(--bg);color:var(--fg);padding:0 12px;font:inherit;font-size:14px}
+select.sel:disabled{opacity:.5}
+.btn{height:40px;padding:0 16px;border-radius:var(--radius);border:1px solid transparent;font:inherit;font-size:14px;font-weight:500;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;background:var(--primary);color:var(--primary-fg);transition:opacity .15s,background .15s;white-space:nowrap}
+.btn:hover{opacity:.9}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.out{background:var(--bg);color:var(--fg);border-color:var(--border)}
+.btn.out:hover{background:var(--muted);opacity:1}
+.btn.ghost{background:transparent;color:var(--fg)}
+.btn.ghost:hover{background:var(--muted);opacity:1}
+.btn.sm{height:32px;padding:0 12px;font-size:13px}
+.badge{display:inline-flex;align-items:center;border-radius:999px;border:1px solid var(--border);padding:1px 9px;font-size:12px;font-weight:600;white-space:nowrap}
+.badge.ok{background:var(--ok-bg);color:var(--ok);border-color:transparent}
+.badge.bad{background:var(--bad-bg);color:var(--bad);border-color:transparent}
+.badge.mut{background:var(--muted);color:var(--muted-fg);border-color:transparent}
+.alert{border:1px solid var(--border);border-radius:var(--radius);padding:12px 14px;font-size:14px;display:flex;flex-direction:column;gap:2px}
+.alert b{font-weight:600}
+.alert.bad{border-color:var(--bad);color:var(--bad)}
+.info{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.info div{border:1px solid var(--border);border-radius:var(--radius);padding:10px 12px}
+.info span{display:block;font-size:12px;color:var(--muted-fg)}
+.info b{font-size:15px;font-weight:600}
+@media (max-width:520px){.info{grid-template-columns:repeat(2,1fr)}.card-h,.card-c{padding-left:16px;padding-right:16px}.card-f{padding:0 16px 16px}}
+.prog{height:8px;background:var(--muted);border-radius:999px;overflow:hidden}
+.prog i{display:block;height:100%;background:var(--primary);border-radius:999px;transition:width .2s}
+.qbar{display:flex;align-items:center;gap:12px;font-size:13px;color:var(--muted-fg);font-variant-numeric:tabular-nums}
+.timer{font-weight:600;color:var(--fg)}
+.timer.low{color:var(--bad)}
+.qtext{font-size:18px;font-weight:600;line-height:1.5}
+.opts{display:flex;flex-direction:column;gap:8px}
+.opt{display:flex;gap:12px;align-items:flex-start;border:1px solid var(--border);border-radius:var(--radius);padding:12px 14px;cursor:pointer;text-align:left;background:var(--bg);color:var(--fg);font:inherit;font-size:15px;width:100%}
+.opt:hover{background:var(--muted)}
+.opt .rd{flex:none;width:16px;height:16px;border-radius:50%;border:1px solid var(--primary);margin-top:4px;display:grid;place-items:center}
+.opt[aria-checked="true"]{border-color:var(--primary);box-shadow:0 0 0 1px var(--primary)}
+.opt[aria-checked="true"] .rd::after{content:"";width:8px;height:8px;border-radius:50%;background:var(--primary)}
+.ox{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ox .opt{justify-content:center;font-size:28px;font-weight:700;padding:22px}
+.ox .opt .rd{display:none}
+.mrow{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--border)}
+.mrow:last-child{border-bottom:0}
+.mrow .nm{flex:1;font-size:15px;min-width:0}
+.seg{display:inline-flex;background:var(--muted);border-radius:var(--radius);padding:3px;gap:2px;flex:none}
+.seg button{border:0;background:transparent;color:var(--muted-fg);font:inherit;font-size:13px;font-weight:500;padding:5px 12px;border-radius:calc(var(--radius) - 2px);cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--bg);color:var(--fg);box-shadow:0 1px 2px rgba(0,0,0,.12)}
+.dots{display:flex;gap:6px;flex-wrap:wrap}
+.dots button{width:30px;height:30px;border-radius:var(--radius);border:1px solid var(--border);background:var(--bg);color:var(--muted-fg);font:inherit;font-size:12px;cursor:pointer;font-variant-numeric:tabular-nums}
+.dots button.done{background:var(--muted);color:var(--fg)}
+.dots button.cur{border-color:var(--primary);color:var(--fg);font-weight:700}
+.score{display:flex;align-items:baseline;gap:8px;font-variant-numeric:tabular-nums}
+.score b{font-size:56px;font-weight:700;letter-spacing:-.04em;line-height:1}
+.rev{border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px;display:flex;flex-direction:column;gap:8px}
+.rev-h{display:flex;gap:8px;align-items:flex-start}
+.rev-h p{flex:1;font-weight:600}
+.rev dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:2px 12px;font-size:14px}
+.rev dt{color:var(--muted-fg)}
+.rev dd{margin:0}
+.exp{background:var(--muted);border-radius:var(--radius);padding:10px 12px;font-size:14px}
+.tabs{display:inline-flex;background:var(--muted);border-radius:var(--radius);padding:4px;gap:2px;align-self:flex-start;flex-wrap:wrap}
+.tabs button{border:0;background:transparent;color:var(--muted-fg);font:inherit;font-size:14px;font-weight:500;padding:6px 14px;border-radius:calc(var(--radius) - 2px);cursor:pointer}
+.tabs button[aria-selected="true"]{background:var(--bg);color:var(--fg);box-shadow:0 1px 2px rgba(0,0,0,.12)}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+@media (max-width:720px){.tiles{grid-template-columns:repeat(2,1fr)}}
+.tile{padding:16px 18px}
+.tile span{font-size:13px;color:var(--muted-fg)}
+.tile b{display:block;font-size:26px;font-weight:700;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;color:var(--muted-fg);font-weight:500;padding:10px 12px;border-bottom:1px solid var(--border);white-space:nowrap}
+td{padding:10px 12px;border-bottom:1px solid var(--border);white-space:nowrap;font-variant-numeric:tabular-nums}
+tr:last-child td{border-bottom:0}
+tbody tr.click{cursor:pointer}
+tbody tr.click:hover{background:var(--muted)}
+td.wrapc{white-space:normal;min-width:220px}
+.bar{height:8px;background:var(--muted);border-radius:999px;min-width:120px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--primary);border-radius:999px}
+.bar i.lowr{background:var(--bad)}
+.tool{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.tool .inp,.tool .sel{width:auto;height:36px}
+.sw{display:inline-flex;align-items:center;gap:8px;font-size:13px;cursor:pointer}
+.sw input{width:16px;height:16px;accent-color:var(--primary)}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.6);display:grid;place-items:center;padding:16px;z-index:20}
+.dlg{background:var(--bg);border:1px solid var(--border);border-radius:calc(var(--radius) + 4px);max-width:520px;width:100%;max-height:88vh;overflow:auto;padding:24px;display:flex;flex-direction:column;gap:14px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.dlg.big{max-width:760px}
+.dlg h2{font-size:18px;font-weight:600}
+.dlg-f{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+.toast{position:fixed;right:16px;bottom:16px;background:var(--primary);color:var(--primary-fg);padding:10px 14px;border-radius:var(--radius);font-size:14px;z-index:30;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+a.lnk{color:var(--muted-fg);font-size:13px;text-underline-offset:3px;padding:10px 4px}
+html{-webkit-text-size-adjust:100%}
+button,select,a{touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+.top-in{padding-left:max(16px,env(safe-area-inset-left));padding-right:max(16px,env(safe-area-inset-right));padding-top:max(12px,env(safe-area-inset-top))}
+.qtop{position:sticky;top:47px;background:var(--bg);z-index:4;padding:8px 0;display:flex;flex-direction:column;gap:8px}
+@media (max-width:640px){
+ body{font-size:16px}
+ .wrap{padding:16px 12px calc(104px + env(safe-area-inset-bottom));gap:14px}
+ .card-h{padding-top:18px}.card-h h1{font-size:20px}.card-c{padding-top:18px;padding-bottom:18px}
+ .qtext{font-size:17px}
+ .btn{height:46px;font-size:15px}.btn.sm{height:40px}
+ select.sel,input.inp,.tool .inp,.tool .sel{height:46px;font-size:16px}
+ .tool .inp,.tool .sel{flex:1;min-width:0}
+ .opt{padding:14px;min-height:54px}
+ .ox .opt{padding:28px 14px}
+ .mrow{flex-direction:column;align-items:stretch;gap:8px;padding:12px 0}
+ .seg{display:grid;grid-template-columns:1fr 1fr}.seg button{padding:10px 12px;font-size:14px}
+ .dots{display:grid;grid-template-columns:repeat(8,1fr)}.dots button{width:100%;height:40px;font-size:13px}
+ .qbar>span:first-child{display:none}.qbar{justify-content:space-between}.qbar .sp{display:none}
+ .quiz-f{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--border);padding:10px 12px calc(10px + env(safe-area-inset-bottom));z-index:6;flex-wrap:nowrap}
+ .quiz-f .btn{flex:1}.quiz-f .sp{display:none}
+ .card-f .btn{flex:1}
+ .ov{place-items:end center;padding:0}
+ .dlg,.dlg.big{max-width:none;border-radius:16px 16px 0 0;border-bottom:0;padding:20px 16px calc(20px + env(safe-area-inset-bottom));max-height:92vh}
+ .dlg-f .btn{flex:1}
+ .toast{left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom));text-align:center}
+ .score b{font-size:48px}
+ .rev{padding:12px}.rev dl{grid-template-columns:1fr}.rev dt{margin-top:4px}
+ .tabs{align-self:stretch;display:grid;grid-template-columns:repeat(3,1fr)}.tabs button{padding:9px 6px}
+ .tile{padding:14px}.tile b{font-size:22px}
+ th,td{padding:10px 8px}
+}
+</style>
+</head>
+<body>
+<header class="top"><div class="top-in">
+  <div class="brand"><i aria-hidden="true"></i>IR큐더스 전자주총 교육</div>
+  <span class="badge mut">데모</span>
+  <div class="sp"></div>
+  <div id="topRight"></div>
+</div></header>
+<main id="app">
+  <div class="wrap"><div class="card"><div class="card-h"><h1>1차 테스트: 주주총회 기초</h1><p class="desc">화면을 불러오는 중입니다.</p></div><div class="card-c"></div></div></div>
+</main>
+<div id="layer"></div>
+<script>
+"use strict";
+/* ---------- 설정 ---------- */
+const CFG={minutes:20,pass:80,adminPw:"0000",round:"1차"};
+/* 샘플 명단: 실제 직원 명단을 받으면 이 배열만 바꾼다 */
+const ROSTER={
+  "EMC":["김도현","이서연","박준호","최유진","정민재"],
+  "CS본부":["강하늘","윤지호","임수빈","한예린","오태양","서지우"],
+  "DS본부":["신우진","배소윤","조현우","문가은","류시온"]
+};
+const OX=[{id:"O",t:"O"},{id:"X",t:"X"}];
+const Q=[
+ {id:"q1",n:1,type:"ox",text:"이사 선임의 건은 보통결의 사항이다.",answer:"O",
+  exp:"이사는 주주총회에서 선임하며 별도 가중 요건이 없어 보통결의로 한다(상법 제382조 제1항). 이사 해임은 특별결의다."},
+ {id:"q2",n:2,type:"mc",text:"보통결의의 요건으로 옳은 것은?",answer:"a",options:[
+   {id:"a",t:"출석 의결권의 과반수 + 발행주식총수의 1/4 이상"},
+   {id:"b",t:"출석 의결권의 과반수 + 발행주식총수의 1/3 이상"},
+   {id:"c",t:"출석 의결권의 2/3 이상 + 발행주식총수의 1/4 이상"},
+   {id:"d",t:"발행주식총수의 과반수"}],
+  exp:"출석한 주주의 의결권의 과반수이면서 발행주식총수의 4분의 1 이상이어야 한다(제368조 제1항)."},
+ {id:"q3",n:3,type:"mc",text:"특별결의의 요건으로 옳은 것은?",answer:"c",options:[
+   {id:"a",t:"출석 의결권의 과반수 + 발행주식총수의 1/3 이상"},
+   {id:"b",t:"출석 의결권의 2/3 이상 + 발행주식총수의 1/4 이상"},
+   {id:"c",t:"출석 의결권의 2/3 이상 + 발행주식총수의 1/3 이상"},
+   {id:"d",t:"발행주식총수의 2/3 이상"}],
+  exp:"출석한 주주의 의결권의 3분의 2 이상이면서 발행주식총수의 3분의 1 이상이어야 한다(제434조)."},
+ {id:"q4",n:4,type:"mc",text:"보통결의의 \"발행주식총수의 1/4 이상\" 요건에서 분자에 해당하는 것은?",answer:"b",options:[
+   {id:"a",t:"총회에 출석한 주식 수"},
+   {id:"b",t:"해당 의안에 찬성한 의결권 수"},
+   {id:"c",t:"전자투표에 참여한 주식 수"},
+   {id:"d",t:"최대주주가 보유한 주식 수"}],
+  exp:"두 요건 모두 분자는 찬성한 의결권 수다. 분모만 다르다. 첫째 요건의 분모는 출석한 의결권 수, 둘째 요건의 분모는 발행주식총수다. 출석 주식이 1/4을 넘어도 찬성이 1/4에 못 미치면 부결된다."},
+ {id:"q5",n:5,type:"mc",text:"결의요건을 계산할 때 분모가 되는 \"발행주식총수\"에 대한 설명으로 옳은 것은?",answer:"b",options:[
+   {id:"a",t:"등기부상 발행주식 전부를 그대로 쓴다"},
+   {id:"b",t:"의결권 없는 주식을 뺀 수를 쓴다"},
+   {id:"c",t:"유통주식 수만 쓴다"},
+   {id:"d",t:"기준일 현재 소액주주 보유 주식만 쓴다"}],
+  exp:"의결권 없는 종류주식, 자기주식, 상호주처럼 의결권이 없는 주식은 발행주식총수에 넣지 않는다(제371조 제1항)."},
+ {id:"q6",n:6,type:"mc",text:"의결권 있는 발행주식총수 1,000만 주인 회사의 총회에 300만 주가 출석했고, 보통결의 의안에 200만 주가 찬성했다. 결과는?",answer:"c",options:[
+   {id:"a",t:"가결"},
+   {id:"b",t:"부결, 출석 의결권의 과반수에 미달"},
+   {id:"c",t:"부결, 발행주식총수의 1/4에 미달"},
+   {id:"d",t:"부결, 출석 주식이 발행주식총수의 과반수에 미달"}],
+  exp:"찬성은 출석의 66.7%로 과반수이지만 발행주식총수의 20%여서 1/4(250만 주)에 못 미친다."},
+ {id:"q7",n:7,type:"mc",text:"의결권 있는 발행주식총수 1,000만 주인 회사의 총회에 600만 주가 출석했고, 정관 변경 의안에 390만 주가 찬성했다. 결과는?",answer:"b",options:[
+   {id:"a",t:"가결"},
+   {id:"b",t:"부결, 출석 의결권의 2/3에 미달"},
+   {id:"c",t:"부결, 발행주식총수의 1/3에 미달"},
+   {id:"d",t:"부결, 출석 주식이 발행주식총수의 2/3에 미달"}],
+  exp:"정관 변경은 특별결의다. 찬성은 발행주식총수의 39%로 1/3을 넘지만 출석의 65%여서 2/3(400만 주)에 못 미친다."},
+ {id:"q8",n:8,type:"ox",text:"출석한 주주가 기권하면 그 의결권은 \"출석한 의결권 수\"에 포함되므로, 가결 여부에는 반대와 같은 효과를 낸다.",answer:"O",
+  exp:"기권과 무효표도 출석 의결권 수(분모)에는 들어가고 찬성(분자)에는 들어가지 않는다."},
+ {id:"q9",n:9,type:"ox",text:"회사가 보유한 자기주식은 의결권이 없고, 결의요건의 발행주식총수에도 넣지 않는다.",answer:"O",
+  exp:"자기주식은 의결권이 없으며(제369조 제2항), 의결권 없는 주식은 발행주식총수에 산입하지 않는다(제371조 제1항)."},
+ {id:"q10",n:10,type:"ox",text:"총회 전에 전자투표나 서면투표로 행사한 의결권은 총회장에 오지 않았으므로 출석 의결권 수에 넣지 않는다.",answer:"X",
+  exp:"전자투표와 서면투표로 행사한 의결권도 출석한 의결권 수에 합산한다. 전자주총 현장에서는 사전 전자투표, 현장 출석, 온라인 출석을 모두 합쳐 집계한다."},
+ {id:"q11",n:11,type:"mc",text:"감사 선임 의안에서 대주주의 의결권이 제한되는 기준은? 의결권 없는 주식을 뺀 발행주식총수의 (   )를 넘는 주식에 대해서는 의결권을 행사하지 못한다.",answer:"b",options:[
+   {id:"a",t:"1%"},{id:"b",t:"3%"},{id:"c",t:"5%"},{id:"d",t:"10%"}],
+  exp:"이른바 3% 룰이다(제409조 제2항). 상장회사의 최대주주는 특수관계인 지분까지 합산해 3%로 제한된다(제542조의12)."},
+ {id:"q12",n:12,type:"mc",text:"전자투표를 도입한 회사가 감사를 선임할 때 적용되는 결의요건은?",answer:"a",options:[
+   {id:"a",t:"출석 의결권의 과반수만 충족하면 된다"},
+   {id:"b",t:"발행주식총수의 1/4 이상만 충족하면 된다"},
+   {id:"c",t:"출석 의결권의 2/3 이상이어야 한다"},
+   {id:"d",t:"일반 보통결의와 차이가 없다"}],
+  exp:"전자투표로 의결권을 행사할 수 있게 한 회사는 출석 의결권의 과반수만으로 감사를 선임할 수 있다(제409조 제3항). 3% 룰 때문에 발행주식총수의 1/4을 채우기 어려운 점을 보완한 규정이며, 감사위원회 위원 선임에도 같은 특칙이 있다."},
+ {id:"q13",n:13,type:"mc",text:"주주총회 소집통지는 총회일의 며칠 전까지 주주에게 발송해야 하는가?",answer:"b",options:[
+   {id:"a",t:"1주 전"},{id:"b",t:"2주 전"},{id:"c",t:"3주 전"},{id:"d",t:"4주 전"}],
+  exp:"총회일의 2주 전에 서면 또는 주주의 동의를 받은 전자문서로 통지를 발송한다(제363조 제1항)."},
+ {id:"q14",n:14,type:"mc",text:"2027년 1월 1일부터 전자주주총회를 의무적으로 개최해야 하는 회사는?",answer:"c",options:[
+   {id:"a",t:"모든 주식회사"},
+   {id:"b",t:"모든 상장회사"},
+   {id:"c",t:"자산총액 2조 원 이상인 상장회사"},
+   {id:"d",t:"유가증권시장 상장회사 전체"}],
+  exp:"최근 사업연도 말 자산총액 2조 원 이상인 상장회사는 현장 총회와 전자주총을 함께 여는 병행형으로 개최해야 한다. 그 밖의 상장회사는 선택해서 열 수 있다."},
+ {id:"q15",n:15,type:"matrix",text:"다음 의안 15개가 각각 보통결의인지 특별결의인지 고르시오.",items:[
+   {id:"m1",t:"재무제표 승인",a:"보통",law:"제449조"},
+   {id:"m2",t:"이익 배당",a:"보통",law:"제462조"},
+   {id:"m3",t:"정관 변경",a:"특별",law:"제433조, 제434조"},
+   {id:"m4",t:"이사 선임",a:"보통",law:"제382조"},
+   {id:"m5",t:"이사 해임",a:"특별",law:"제385조"},
+   {id:"m6",t:"감사 선임",a:"보통",law:"제409조"},
+   {id:"m7",t:"감사 해임",a:"특별",law:"제415조, 제385조"},
+   {id:"m8",t:"감사위원회 위원 선임 (독립이사인 위원)",a:"보통",law:"제542조의12"},
+   {id:"m9",t:"이사 보수한도 승인",a:"보통",law:"제388조"},
+   {id:"m10",t:"감사 보수한도 승인",a:"보통",law:"제415조, 제388조"},
+   {id:"m11",t:"합병계약서 승인",a:"특별",law:"제522조"},
+   {id:"m12",t:"분할계획서 승인",a:"특별",law:"제530조의3"},
+   {id:"m13",t:"분할합병계약서 승인",a:"특별",law:"제530조의3"},
+   {id:"m14",t:"영업의 양도·양수",a:"특별",law:"제374조"},
+   {id:"m15",t:"주식의 포괄적 교환·이전",a:"특별",law:"제360조의3, 제360조의16"}],
+  exp:"선임은 보통결의, 해임은 특별결의다. 감사 선임과 감사위원회 위원 선임은 보통결의이지만 3% 룰이 적용된다. 회사의 조직이나 근본 규칙을 바꾸는 의안(정관 변경, 합병, 분할, 영업양도, 주식교환)은 특별결의다."}
+];
+const QM=Object.fromEntries(Q.map(q=>[q.id,q]));
+const MX=QM.q15.items;
+
+/* ---------- 도구 ---------- */
+const $=s=>document.querySelector(s);
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const store={
+  get(k,d){try{const v=localStorage.getItem("agm1."+k);return v==null?d:JSON.parse(v)}catch(e){return d}},
+  set(k,v){try{localStorage.setItem("agm1."+k,JSON.stringify(v))}catch(e){}},
+  del(k){try{localStorage.removeItem("agm1."+k)}catch(e){}}
+};
+function shuffle(a,rnd=Math.random){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function rng(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const pad=n=>String(n).padStart(2,"0");
+function fmtDT(ms){const d=new Date(ms);return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`}
+function fmtDur(s){return `${Math.floor(s/60)}분 ${pad(s%60)}초`}
+function toast(msg){const l=$("#layer");const t=document.createElement("div");t.className="toast";t.setAttribute("role","status");t.textContent=msg;l.appendChild(t);setTimeout(()=>t.remove(),2600)}
+
+/* ---------- 채점 ---------- */
+function grade(answers,matrix){
+  const per={};let score=0;
+  for(const q of Q){
+    if(q.type==="matrix"){
+      const d={};let c=0;
+      for(const it of q.items){const ok=matrix[it.id]===it.a;d[it.id]=ok;if(ok)c++}
+      per[q.id]={pts:c*2,max:30,items:d,correct:c===q.items.length};score+=c*2;
+    }else{
+      const ok=answers[q.id]===q.answer;per[q.id]={pts:ok?5:0,max:5,correct:ok};score+=ok?5:0;
+    }
+  }
+  return {score,per,pass:score>=CFG.pass};
+}
+
+/* ---------- 기록 ---------- */
+function realRecords(){return store.get("records",[])}
+function sampleRecords(){
+  const r=rng(20261214),out=[];let k=0;
+  const days=[8,9,10,11];
+  for(const [dept,names] of Object.entries(ROSTER)){
+    names.forEach((name,i)=>{
+      k++;if(k%4===0)return; /* 일부는 미응시로 남긴다 */
+      const skill=.5+r()*.48,answers={},matrix={};
+      for(const q of Q){
+        if(q.type==="matrix"){for(const it of q.items){const hard=["m7","m8","m10","m15"].includes(it.id)?.15:0;matrix[it.id]=r()<skill+.1-hard?it.a:(it.a==="보통"?"특별":"보통")}}
+        else{const hard=["q4","q6","q7","q12"].includes(q.id)?.25:0;
+          if(r()<skill+.08-hard)answers[q.id]=q.answer;
+          else{const opts=(q.type==="ox"?OX:q.options).filter(o=>o.id!==q.answer);answers[q.id]=opts[Math.floor(r()*opts.length)].id}}
+      }
+      const start=new Date(2026,11,days[k%4],9+Math.floor(r()*8),Math.floor(r()*60)).getTime();
+      const dur=420+Math.floor(r()*700);const g=grade(answers,matrix);
+      out.push({id:"s"+k,sample:true,round:CFG.round,dept,name,attempt:1,start,end:start+dur*1000,dur,answers,matrix,score:g.score,pass:g.pass});
+    });
+  }
+  return out;
+}
+let SAMPLE=null;
+function allRecords(){const real=realRecords();if(!store.get("sample",true))return real;SAMPLE=SAMPLE||sampleRecords();return real.concat(SAMPLE)}
+
+/* ---------- 상태 ---------- */
+let S={view:"start",dept:"",name:"",session:null,qi:0,last:null,adminIn:false,tab:"status",fDept:"",fText:""};
+let tick=null;
+
+function route(){
+  clearInterval(tick);tick=null;
+  if(location.hash==="#admin"){S.view="admin"}
+  else{
+    const ses=store.get("session",null);
+    if(ses&&!S.session){S.session=ses;S.qi=ses.qi||0}
+    S.view=S.session?"quiz":(S.last?"result":"start");
+  }
+  render();
+}
+window.addEventListener("hashchange",route);
+
+function render(){
+  const top=$("#topRight");
+  top.innerHTML=S.view==="admin"?'<a class="btn out sm" href="#">응시 화면으로</a>':(S.view==="start"?'<a class="lnk" href="#admin">관리자</a>':"");
+  const app=$("#app");
+  if(S.view==="start")app.innerHTML=vStart();
+  else if(S.view==="quiz"){app.innerHTML=vQuiz();startTick()}
+  else if(S.view==="result")app.innerHTML=vResult(S.last,true);
+  else app.innerHTML=S.adminIn?vAdmin():vLogin();
+  window.scrollTo(0,0);
+}
+
+/* ---------- 시작 화면 ---------- */
+function myRecords(dept,name){return realRecords().filter(r=>r.dept===dept&&r.name===name)}
+function canStart(){
+  if(!S.dept||!S.name)return {ok:false,why:""};
+  const mine=myRecords(S.dept,S.name);
+  if(!mine.length)return {ok:true};
+  const retake=store.get("retake",{})[S.dept+"/"+S.name];
+  if(retake)return {ok:true,retake:true};
+  const lastR=mine[mine.length-1];
+  return {ok:false,why:`${S.name} 님은 이미 응시했습니다(${lastR.score}점). 재응시는 관리자가 허용한 경우에만 가능합니다.`};
+}
+function vStart(){
+  const st=canStart();
+  const names=S.dept?ROSTER[S.dept]:[];
+  return `<div class="wrap"><div class="card">
+  <div class="card-h"><div class="chips"><span class="badge">${esc(CFG.round)} 테스트</span></div>
+    <h1>주주총회 기초: 보통결의와 특별결의</h1>
+    <p class="desc">전자주총 사전 모의, 리허설, 당일 현장지원에 나가기 전에 결의요건의 기초를 확인하는 테스트입니다.</p></div>
+  <div class="card-c">
+    <div class="info">
+      <div><span>문항 수</span><b>15문항</b></div>
+      <div><span>제한 시간</span><b>${CFG.minutes}분</b></div>
+      <div><span>만점</span><b>100점</b></div>
+      <div><span>합격 기준</span><b>${CFG.pass}점 이상</b></div>
+    </div>
+    <div class="field"><label class="lb" for="selDept">소속</label>
+      <select class="sel" id="selDept" data-ch="dept"><option value="">소속을 선택하세요</option>
+      ${Object.keys(ROSTER).map(d=>`<option ${d===S.dept?"selected":""}>${esc(d)}</option>`).join("")}</select></div>
+    <div class="field"><label class="lb" for="selName">이름</label>
+      <select class="sel" id="selName" data-ch="name" ${S.dept?"":"disabled"}><option value="">${S.dept?"이름을 선택하세요":"소속을 먼저 선택하세요"}</option>
+      ${names.map(n=>`<option ${n===S.name?"selected":""}>${esc(n)}</option>`).join("")}</select>
+      <p class="small" style="margin-top:6px">지금 보이는 이름은 샘플 명단입니다. 실제 직원 명단을 받으면 교체합니다.</p></div>
+    ${st.why?`<div class="alert bad"><b>응시할 수 없습니다</b><span>${esc(st.why)}</span></div>`:""}
+    ${st.retake?`<div class="alert"><b>재응시가 허용되었습니다</b><span>이번 응시는 2회차 이상으로 기록됩니다.</span></div>`:""}
+    <div class="alert"><b>응시 안내</b>
+      <span>시작을 누르면 시간이 흐르기 시작하고, ${CFG.minutes}분이 지나면 그때까지의 답으로 자동 제출됩니다.</span>
+      <span>이전 문항으로 돌아가 답을 고칠 수 있으며, 제출하면 점수와 해설을 바로 확인합니다.</span></div>
+  </div>
+  <div class="card-f"><button class="btn" data-act="start" ${st.ok?"":"disabled"}>테스트 시작</button></div>
+  </div></div>`;
+}
+
+/* ---------- 문제 풀이 ---------- */
+function newSession(){
+  const order=shuffle(Q.filter(q=>q.type!=="matrix").map(q=>q.id)).concat(["q15"]);
+  const opt={};for(const q of Q)if(q.type==="mc")opt[q.id]=shuffle(q.options.map(o=>o.id));
+  const now=Date.now();
+  return {dept:S.dept,name:S.name,start:now,endAt:now+CFG.minutes*60000,order,opt,mOrder:shuffle(MX.map(m=>m.id)),answers:{},matrix:{},qi:0};
+}
+function answered(ses,qid){return qid==="q15"?MX.every(m=>ses.matrix[m.id]):ses.answers[qid]!=null}
+function saveSes(){S.session.qi=S.qi;store.set("session",S.session)}
+function vQuiz(){
+  const ses=S.session,qid=ses.order[S.qi],q=QM[qid],n=ses.order.length;
+  const done=ses.order.filter(id=>answered(ses,id)).length;
+  let body="";
+  if(q.type==="ox"){
+    body=`<div class="ox" role="radiogroup">${OX.map(o=>`<button class="opt" role="radio" aria-checked="${ses.answers[qid]===o.id}" data-act="pick" data-v="${o.id}">${o.t}</button>`).join("")}</div>`;
+  }else if(q.type==="mc"){
+    body=`<div class="opts" role="radiogroup">${ses.opt[qid].map(oid=>{const o=q.options.find(x=>x.id===oid);
+      return `<button class="opt" role="radio" aria-checked="${ses.answers[qid]===oid}" data-act="pick" data-v="${oid}"><span class="rd" aria-hidden="true"></span><span>${esc(o.t)}</span></button>`}).join("")}</div>`;
+  }else{
+    const cnt=MX.filter(m=>ses.matrix[m.id]).length;
+    body=`<p class="small">의안마다 하나씩 고릅니다. 의안당 2점, ${cnt} / 15 선택됨</p><div>${ses.mOrder.map(mid=>{const m=MX.find(x=>x.id===mid);
+      return `<div class="mrow"><span class="nm">${esc(m.t)}</span><span class="seg" role="group" aria-label="${esc(m.t)}">
+        ${["보통","특별"].map(v=>`<button aria-pressed="${ses.matrix[mid]===v}" data-act="mpick" data-m="${mid}" data-v="${v}">${v}결의</button>`).join("")}</span></div>`}).join("")}</div>`;
+  }
+  const isLast=S.qi===n-1;
+  return `<div class="wrap">
+  <div class="qtop"><div class="qbar"><span>${esc(ses.dept)} · ${esc(ses.name)}</span><span class="sp"></span><span>답한 문항 ${done} / ${n}</span><span class="timer" id="timer">--:--</span></div>
+  <div class="prog" aria-hidden="true"><i style="width:${Math.round((S.qi+1)/n*100)}%"></i></div></div>
+  <div class="card">
+    <div class="card-h"><div class="chips"><span class="badge">문항 ${S.qi+1} / ${n}</span><span class="badge mut">${q.type==="matrix"?"30점":"5점"}</span>${q.type==="ox"?'<span class="badge mut">O/X</span>':""}</div></div>
+    <div class="card-c"><p class="qtext">${esc(q.text)}</p>${body}</div>
+    <div class="card-f quiz-f"><button class="btn out" data-act="prev" ${S.qi===0?"disabled":""}>이전</button><span class="sp"></span>
+      ${isLast?'<button class="btn" data-act="askSubmit">제출하기</button>':'<button class="btn" data-act="next">다음</button>'}</div>
+  </div>
+  <div class="dots" aria-label="문항 이동">${ses.order.map((id,i)=>`<button class="${answered(ses,id)?"done":""} ${i===S.qi?"cur":""}" data-act="go" data-i="${i}" aria-label="${i+1}번 문항">${i+1}</button>`).join("")}</div>
+  </div>`;
+}
+function startTick(){
+  const f=()=>{const el=$("#timer");if(!S.session)return;const left=Math.max(0,Math.round((S.session.endAt-Date.now())/1000));
+    if(el){el.textContent=`남은 시간 ${pad(Math.floor(left/60))}:${pad(left%60)}`;el.classList.toggle("low",left<=120)}
+    if(left<=0){clearInterval(tick);tick=null;closeDlg();submit(true)}};
+  clearInterval(tick);f();if(S.session)tick=setInterval(f,1000);
+}
+function submit(auto){
+  const ses=S.session;if(!ses)return;
+  const end=Math.min(Date.now(),ses.endAt),g=grade(ses.answers,ses.matrix);
+  const recs=realRecords();
+  const rec={id:"r"+Date.now(),round:CFG.round,dept:ses.dept,name:ses.name,attempt:myRecords(ses.dept,ses.name).length+1,start:ses.start,end,dur:Math.round((end-ses.start)/1000),answers:ses.answers,matrix:ses.matrix,score:g.score,pass:g.pass,auto:!!auto};
+  recs.push(rec);store.set("records",recs);
+  const rt=store.get("retake",{});delete rt[ses.dept+"/"+ses.name];store.set("retake",rt);
+  store.del("session");S.session=null;S.last=rec;S.view="result";clearInterval(tick);tick=null;render();
+  if(auto)toast("제한 시간이 끝나 자동 제출되었습니다");
+}
+
+/* ---------- 결과 / 리뷰 ---------- */
+function optText(q,id){if(id==null)return "미응답";if(q.type==="ox")return id;const o=q.options.find(x=>x.id===id);return o?o.t:"미응답"}
+function reviewHTML(rec){
+  const g=grade(rec.answers,rec.matrix);
+  return Q.map(q=>{
+    const p=g.per[q.id];
+    if(q.type==="matrix"){
+      return `<div class="rev"><div class="rev-h"><span class="badge ${p.pts===30?"ok":(p.pts>=24?"mut":"bad")}">${p.pts} / 30</span><p>${q.n}. ${esc(q.text)}</p></div>
+        <div class="tw"><table><thead><tr><th>의안</th><th>선택한 답</th><th>정답</th><th>근거</th><th></th></tr></thead><tbody>
+        ${q.items.map(it=>`<tr><td>${esc(it.t)}</td><td>${esc(rec.matrix[it.id]||"미응답")}</td><td>${it.a}</td><td class="small">${esc(it.law)}</td><td><span class="badge ${p.items[it.id]?"ok":"bad"}">${p.items[it.id]?"정답":"오답"}</span></td></tr>`).join("")}
+        </tbody></table></div><div class="exp">${esc(q.exp)}</div></div>`;
+    }
+    return `<div class="rev"><div class="rev-h"><span class="badge ${p.correct?"ok":"bad"}">${p.correct?"정답":"오답"}</span><p>${q.n}. ${esc(q.text)}</p></div>
+      <dl><dt>선택한 답</dt><dd>${esc(optText(q,rec.answers[q.id]))}</dd><dt>정답</dt><dd>${esc(optText(q,q.answer))}</dd></dl>
+      <div class="exp">${esc(q.exp)}</div></div>`;
+  }).join("");
+}
+function vResult(rec){
+  const wrong=Q.filter(q=>!grade(rec.answers,rec.matrix).per[q.id].correct).length;
+  return `<div class="wrap"><div class="card">
+    <div class="card-h"><div class="chips"><span class="badge ${rec.pass?"ok":"bad"}">${rec.pass?"합격":"불합격"}</span><span class="badge mut">${rec.attempt}회차</span></div>
+      <h1>${esc(rec.name)} 님의 결과</h1><p class="desc">${esc(rec.dept)} · 제출 ${fmtDT(rec.end)} · 소요 시간 ${fmtDur(rec.dur)}</p></div>
+    <div class="card-c"><div class="score"><b>${rec.score}</b><span class="desc">/ 100점 · 합격 기준 ${CFG.pass}점</span></div>
+      <p class="desc">${wrong?`만점이 아닌 문항이 ${wrong}개 있습니다. 아래 해설을 확인하세요.`:"모든 문항을 맞혔습니다."} 결과는 관리자에게 전달되었습니다.</p></div>
+    <div class="card-f"><button class="btn out" data-act="home">처음 화면으로</button></div></div>
+    <div class="card"><div class="card-h"><h2>문항별 정답과 해설</h2><p class="desc">문항 번호는 원래 출제 순서입니다.</p></div><div class="card-c">${reviewHTML(rec)}</div></div>
+  </div>`;
+}
+
+/* ---------- 관리자 ---------- */
+function vLogin(){
+  return `<div class="wrap" style="max-width:420px"><div class="card"><div class="card-h"><h1>관리자 로그인</h1><p class="desc">응시 결과는 관리자만 볼 수 있습니다.</p></div>
+  <div class="card-c"><div class="field"><label class="lb" for="pw">비밀번호</label><input class="inp" id="pw" type="password" autocomplete="off" data-enter="login"></div>
+  <p class="small">데모 비밀번호는 ${CFG.adminPw}입니다. 실제 사이트에서는 서버에서 확인하는 본부장님 전용 로그인으로 바꿉니다.</p><p class="small" id="pwErr" style="color:var(--bad)"></p></div>
+  <div class="card-f"><button class="btn" data-act="login">로그인</button></div></div></div>`;
+}
+function latestByPerson(recs){const m={};for(const r of recs){const k=r.dept+"/"+r.name;if(!m[k]||r.end>m[k].end)m[k]=r}return m}
+function vAdmin(){
+  const recs=allRecords(),useSample=store.get("sample",true);
+  const tabs=[["status","응시 현황"],["records","응시 기록"],["items","문항 분석"]];
+  let body=S.tab==="status"?aStatus(recs):S.tab==="records"?aRecords(recs):aItems(recs);
+  return `<div class="wrap wide">
+  <div class="tool"><div><h1 style="font-size:22px;font-weight:600">관리자: ${esc(CFG.round)} 테스트 결과</h1>
+    <p class="desc">데모에서는 이 브라우저에서 응시한 기록과 샘플 기록만 보입니다.</p></div><span class="sp"></span>
+    <label class="sw"><input type="checkbox" id="swSample" data-ch="sample" ${useSample?"checked":""}>샘플 기록 포함</label>
+    <button class="btn out sm" data-act="dlCsv">엑셀용 CSV 내려받기</button>
+    <button class="btn out sm" data-act="askReset">내 응시 기록 초기화</button></div>
+  <div class="tabs" role="tablist">${tabs.map(([k,t])=>`<button role="tab" aria-selected="${S.tab===k}" data-act="tab" data-v="${k}">${t}</button>`).join("")}</div>
+  ${body}</div>`;
+}
+function aStatus(recs){
+  const latest=latestByPerson(recs);
+  const total=Object.values(ROSTER).reduce((a,b)=>a+b.length,0);
+  const done=Object.values(latest),avg=done.length?Math.round(done.reduce((a,r)=>a+r.score,0)/done.length*10)/10:0;
+  const passN=done.filter(r=>r.pass).length;
+  const rows=Object.entries(ROSTER).map(([d,names])=>{
+    const dn=names.map(n=>latest[d+"/"+n]).filter(Boolean),miss=names.filter(n=>!latest[d+"/"+n]);
+    const a=dn.length?Math.round(dn.reduce((x,r)=>x+r.score,0)/dn.length*10)/10:null;
+    return `<tr><td><b>${esc(d)}</b></td><td>${names.length}</td><td>${dn.length}</td><td>${miss.length}</td><td>${a==null?"-":a+"점"}</td><td>${dn.length?Math.round(dn.filter(r=>r.pass).length/dn.length*100)+"%":"-"}</td>
+      <td class="wrapc">${miss.length?miss.map(esc).join(", "):'<span class="small">없음</span>'}</td></tr>`}).join("");
+  return `<div class="tiles">
+    <div class="card tile"><span>응시 대상</span><b>${total}명</b></div>
+    <div class="card tile"><span>응시 완료</span><b>${done.length}명</b></div>
+    <div class="card tile"><span>평균 점수</span><b>${avg}점</b></div>
+    <div class="card tile"><span>합격률</span><b>${done.length?Math.round(passN/done.length*100):0}%</b></div></div>
+  <div class="card"><div class="card-h"><h2>소속별 현황</h2><p class="desc">한 사람이 여러 번 응시했으면 가장 최근 회차로 계산합니다.</p></div>
+  <div class="card-c"><div class="tw"><table><thead><tr><th>소속</th><th>대상</th><th>응시</th><th>미응시</th><th>평균</th><th>합격률</th><th>미응시자</th></tr></thead><tbody>${rows}</tbody></table></div></div></div>`;
+}
+function aRecords(recs){
+  let list=recs.slice().sort((a,b)=>b.end-a.end);
+  if(S.fDept)list=list.filter(r=>r.dept===S.fDept);
+  if(S.fText)list=list.filter(r=>r.name.includes(S.fText));
+  const rt=store.get("retake",{});
+  return `<div class="card"><div class="card-h"><h2>응시 기록</h2><p class="desc">행을 누르면 문항별 답과 채점 결과를 봅니다.</p></div>
+  <div class="card-c"><div class="tool">
+    <select class="sel" id="fDept" data-ch="fDept" aria-label="소속 필터"><option value="">전체 소속</option>${Object.keys(ROSTER).map(d=>`<option ${d===S.fDept?"selected":""}>${esc(d)}</option>`).join("")}</select>
+    <input class="inp" id="fText" data-in="fText" placeholder="이름 검색" value="${esc(S.fText)}" aria-label="이름 검색">
+    <span class="small">${list.length}건</span></div>
+  <div class="tw"><table><thead><tr><th>소속</th><th>이름</th><th>회차</th><th>시작</th><th>제출</th><th>소요 시간</th><th>점수</th><th>결과</th><th></th></tr></thead><tbody>
+  ${list.length?list.map(r=>`<tr class="click" data-act="detail" data-id="${esc(r.id)}" tabindex="0"><td>${esc(r.dept)}</td><td><b>${esc(r.name)}</b></td><td>${r.attempt}회차</td><td>${fmtDT(r.start)}</td><td>${fmtDT(r.end)}</td><td>${fmtDur(r.dur)}</td><td><b>${r.score}</b></td>
+    <td><span class="badge ${r.pass?"ok":"bad"}">${r.pass?"합격":"불합격"}</span></td><td>${r.sample?'<span class="badge mut">샘플</span>':""}${r.auto?'<span class="badge mut">시간 종료</span>':""}${rt[r.dept+"/"+r.name]?'<span class="badge">재응시 허용됨</span>':""}</td></tr>`).join(""):'<tr><td colspan="9" class="small">조건에 맞는 기록이 없습니다.</td></tr>'}
+  </tbody></table></div></div></div>`;
+}
+function aItems(recs){
+  if(!recs.length)return `<div class="card"><div class="card-c"><p class="desc">아직 응시 기록이 없습니다.</p></div></div>`;
+  const N=recs.length;
+  const rows=Q.filter(q=>q.type!=="matrix").map(q=>{
+    const ok=recs.filter(r=>r.answers[q.id]===q.answer).length,rate=Math.round(ok/N*100);
+    const cnt={};for(const r of recs){const a=r.answers[q.id];if(a!==q.answer){const k=a==null?"_":a;cnt[k]=(cnt[k]||0)+1}}
+    const top=Object.entries(cnt).sort((a,b)=>b[1]-a[1])[0];
+    return `<tr><td>${q.n}</td><td class="wrapc">${esc(q.text)}</td><td><div class="bar"><i class="${rate<60?"lowr":""}" style="width:${rate}%"></i></div></td><td><b>${rate}%</b></td>
+      <td class="wrapc small">${top?esc(optText(q,top[0]==="_"?null:top[0]))+` (${top[1]}명)`:"없음"}</td></tr>`}).join("");
+  const mrows=MX.map(m=>{const ok=recs.filter(r=>r.matrix[m.id]===m.a).length,rate=Math.round(ok/N*100);
+    return `<tr><td>${esc(m.t)}</td><td>${m.a}결의</td><td><div class="bar"><i class="${rate<60?"lowr":""}" style="width:${rate}%"></i></div></td><td><b>${rate}%</b></td></tr>`}).join("");
+  return `<div class="card"><div class="card-h"><h2>문항별 정답률 (1~14번)</h2><p class="desc">응시 기록 ${N}건 기준. 정답률 60% 미만은 붉게 표시합니다.</p></div>
+    <div class="card-c"><div class="tw"><table><thead><tr><th>번호</th><th>문항</th><th>정답률</th><th></th><th>가장 많이 고른 오답</th></tr></thead><tbody>${rows}</tbody></table></div></div></div>
+  <div class="card"><div class="card-h"><h2>의안별 정답률 (15번)</h2><p class="desc">어떤 의안의 결의 종류를 많이 헷갈리는지 보여 줍니다.</p></div>
+    <div class="card-c"><div class="tw"><table><thead><tr><th>의안</th><th>정답</th><th>정답률</th><th></th></tr></thead><tbody>${mrows}</tbody></table></div></div></div>`;
+}
+function csv(){
+  const head=["소속","이름","회차","시작","제출","소요(초)","점수","결과"].concat(Q.filter(q=>q.type!=="matrix").map(q=>q.n+"번"),MX.map(m=>"15번-"+m.t),["샘플"]);
+  const lines=allRecords().map(r=>[r.dept,r.name,r.attempt,fmtDT(r.start),fmtDT(r.end),r.dur,r.score,r.pass?"합격":"불합격"]
+    .concat(Q.filter(q=>q.type!=="matrix").map(q=>r.answers[q.id]===q.answer?"O":"X"),MX.map(m=>r.matrix[m.id]===m.a?"O":"X"),[r.sample?"Y":""]));
+  return [head].concat(lines).map(row=>row.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(",")).join("\n");
+}
+
+/* ---------- 대화상자 ---------- */
+function openDlg(html,big){$("#layer").insertAdjacentHTML("beforeend",`<div class="ov" data-act="ovClose"><div class="dlg ${big?"big":""}" role="dialog" aria-modal="true">${html}</div></div>`);const b=$(".dlg button");if(b)b.focus()}
+function closeDlg(){document.querySelectorAll(".ov").forEach(o=>o.remove())}
+
+/* ---------- 이벤트 ---------- */
+document.addEventListener("change",e=>{
+  const k=e.target.dataset.ch;if(!k)return;
+  if(k==="dept"){S.dept=e.target.value;S.name="";render()}
+  else if(k==="name"){S.name=e.target.value;render()}
+  else if(k==="sample"){store.set("sample",e.target.checked);render()}
+  else if(k==="fDept"){S.fDept=e.target.value;render()}
+});
+document.addEventListener("input",e=>{
+  if(e.target.dataset.in==="fText"){S.fText=e.target.value.trim();const pos=e.target.selectionStart;render();const el=$("#fText");if(el){el.focus();try{el.setSelectionRange(pos,pos)}catch(_){}}}
+});
+document.addEventListener("keydown",e=>{
+  if(e.key==="Escape")closeDlg();
+  if(e.key==="Enter"&&e.target.dataset.enter==="login")doLogin();
+  if(e.key==="Enter"&&e.target.matches("tr.click"))e.target.click();
+});
+function doLogin(){const v=$("#pw").value;if(v===CFG.adminPw){S.adminIn=true;render()}else{$("#pwErr").textContent="비밀번호가 맞지 않습니다. 다시 입력하세요."}}
+document.addEventListener("click",e=>{
+  const t=e.target.closest("[data-act]");if(!t)return;
+  const a=t.dataset.act,ses=S.session;
+  if(a==="ovClose"){if(e.target===t)closeDlg();return}
+  if(a==="start"){if(!canStart().ok)return;S.session=newSession();S.qi=0;S.last=null;saveSes();S.view="quiz";render()}
+  else if(a==="pick"){ses.answers[ses.order[S.qi]]=t.dataset.v;saveSes();const y=window.scrollY;$("#app").innerHTML=vQuiz();startTick();window.scrollTo(0,y)}
+  else if(a==="mpick"){ses.matrix[t.dataset.m]=t.dataset.v;saveSes();const y=window.scrollY;$("#app").innerHTML=vQuiz();startTick();window.scrollTo(0,y)}
+  else if(a==="next"){S.qi=Math.min(S.qi+1,ses.order.length-1);saveSes();render()}
+  else if(a==="prev"){S.qi=Math.max(S.qi-1,0);saveSes();render()}
+  else if(a==="go"){S.qi=+t.dataset.i;saveSes();render()}
+  else if(a==="askSubmit"){
+    const miss=ses.order.map((id,i)=>answered(ses,id)?null:i+1).filter(Boolean);
+    openDlg(`<h2>제출하시겠습니까?</h2><p class="desc">${miss.length?`아직 답하지 않은 문항이 있습니다: ${miss.join(", ")}번. 미응답은 오답으로 채점됩니다.`:"15문항에 모두 답했습니다."} 제출한 뒤에는 답을 고칠 수 없습니다.</p>
+      <div class="dlg-f"><button class="btn out" data-act="dlgClose">계속 풀기</button><button class="btn" data-act="submit">제출</button></div>`)}
+  else if(a==="dlgClose")closeDlg();
+  else if(a==="submit"){closeDlg();submit(false)}
+  else if(a==="home"){S.last=null;S.dept="";S.name="";S.view="start";render()}
+  else if(a==="login")doLogin();
+  else if(a==="tab"){S.tab=t.dataset.v;render()}
+  else if(a==="detail"){
+    const r=allRecords().find(x=>x.id===t.dataset.id);if(!r)return;
+    const key=r.dept+"/"+r.name,rt=store.get("retake",{});
+    openDlg(`<div class="chips"><span class="badge ${r.pass?"ok":"bad"}">${r.pass?"합격":"불합격"}</span><span class="badge mut">${r.attempt}회차</span>${r.sample?'<span class="badge mut">샘플</span>':""}</div>
+      <h2>${esc(r.name)} · ${esc(r.dept)} · ${r.score}점</h2><p class="desc">시작 ${fmtDT(r.start)} · 제출 ${fmtDT(r.end)} · 소요 ${fmtDur(r.dur)}</p>
+      ${reviewHTML(r)}
+      <div class="dlg-f">${r.sample?"":`<button class="btn out" data-act="retake" data-k="${esc(key)}">${rt[key]?"재응시 허용 취소":"재응시 허용"}</button>`}<button class="btn" data-act="dlgClose">닫기</button></div>`,true)}
+  else if(a==="retake"){const rt=store.get("retake",{}),k=t.dataset.k;if(rt[k])delete rt[k];else rt[k]=true;store.set("retake",rt);closeDlg();render();toast(rt[k]?"재응시를 허용했습니다":"재응시 허용을 취소했습니다")}
+  else if(a==="dlCsv"){try{const u=URL.createObjectURL(new Blob(["\ufeff"+csv()],{type:"text/csv;charset=utf-8"}));const l=document.createElement("a");l.href=u;l.download="agm-test-1-results.csv";document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),1000);toast("CSV 파일을 내려받았습니다")}catch(_){toast("내려받기에 실패했습니다")}}
+  else if(a==="copyCsv"){const text=csv();
+    (navigator.clipboard?navigator.clipboard.writeText(text):Promise.reject()).then(()=>toast("CSV를 복사했습니다. 엑셀에 붙여 넣으세요"),()=>openDlg(`<h2>CSV 복사</h2><p class="desc">자동 복사가 막혀 있습니다. 아래 내용을 직접 선택해 복사하세요.</p><textarea class="inp" style="height:220px;padding:10px" readonly>${esc(text)}</textarea><div class="dlg-f"><button class="btn" data-act="dlgClose">닫기</button></div>`,true))}
+  else if(a==="askReset"){openDlg(`<h2>내 응시 기록을 초기화할까요?</h2><p class="desc">이 브라우저에 저장된 응시 기록과 재응시 허용 설정을 모두 지웁니다. 샘플 기록은 그대로 남습니다. 되돌릴 수 없습니다.</p>
+    <div class="dlg-f"><button class="btn out" data-act="dlgClose">취소</button><button class="btn" data-act="reset">초기화</button></div>`)}
+  else if(a==="reset"){store.del("records");store.del("retake");store.del("session");S.session=null;S.last=null;closeDlg();render();toast("응시 기록을 초기화했습니다")}
+});
+route();
+</script>
+</body>
+</html>
