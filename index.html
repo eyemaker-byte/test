@@ -174,7 +174,7 @@ button,select,a{touch-action:manipulation;-webkit-tap-highlight-color:transparen
 <script>
 "use strict";
 /* ---------- 설정 ---------- */
-const CFG={minutes:20,pass:80,adminPw:"0000",round:"1차"};
+const CFG={minutes:10,pass:80,adminPw:"0000",round:"1차"};
 /* 샘플 명단: 실제 직원 명단을 받으면 이 배열만 바꾼다 */
 const ROSTER={
   "EMC":["김도현","이서연","박준호","최유진","정민재"],
@@ -327,7 +327,7 @@ let tick=null;
 
 function route(){
   clearInterval(tick);tick=null;
-  if(location.hash==="#admin"){S.view="admin"}
+  if(ADMIN){S.view="admin"}
   else{
     const ses=store.get("session",null);
     if(ses&&!S.session){S.session=ses;S.qi=ses.qi||0}
@@ -335,11 +335,13 @@ function route(){
   }
   render();
 }
-window.addEventListener("hashchange",route);
+let ADMIN=location.hash==="#admin";
+window.addEventListener("hashchange",()=>{const a=location.hash==="#admin";if(a!==ADMIN){ADMIN=a;route()}});
+function goAdmin(on){ADMIN=on;try{history.replaceState(null,"",on?"#admin":location.pathname+location.search)}catch(e){try{location.hash=on?"admin":""}catch(_){}}route()}
 
 function render(){
   const top=$("#topRight");
-  top.innerHTML=S.view==="admin"?'<a class="btn out sm" href="#">응시 화면으로</a>':(S.view==="start"?'<a class="lnk" href="#admin">관리자</a>':"");
+  top.innerHTML=S.view==="admin"?'<button class="btn out sm" data-act="toExam">응시 화면으로</button>':(S.view==="start"?'<button class="btn ghost sm" data-act="toAdmin">관리자</button>':"");
   const app=$("#app");
   if(S.view==="start")app.innerHTML=vStart();
   else if(S.view==="quiz"){app.innerHTML=vQuiz();startTick()}
@@ -585,6 +587,8 @@ document.addEventListener("click",e=>{
     const miss=ses.order.map((id,i)=>answered(ses,id)?null:i+1).filter(Boolean);
     openDlg(`<h2>제출하시겠습니까?</h2><p class="desc">${miss.length?`아직 답하지 않은 문항이 있습니다: ${miss.join(", ")}번. 미응답은 오답으로 채점됩니다.`:"15문항에 모두 답했습니다."} 제출한 뒤에는 답을 고칠 수 없습니다.</p>
       <div class="dlg-f"><button class="btn out" data-act="dlgClose">계속 풀기</button><button class="btn" data-act="submit">제출</button></div>`)}
+  else if(a==="toExam")goAdmin(false);
+  else if(a==="toAdmin")goAdmin(true);
   else if(a==="dlgClose")closeDlg();
   else if(a==="submit"){closeDlg();submit(false)}
   else if(a==="home"){S.last=null;S.dept="";S.name="";S.view="start";render()}
