@@ -303,7 +303,7 @@ function sampleRecords(){
   const days=[8,9,10,11];
   for(const [dept,names] of Object.entries(ROSTER)){
     names.forEach((name,i)=>{
-      k++;if(k%4===0)return; /* 일부는 미응시로 남긴다 */
+      k++;if(k%4===0||name==="최유진"||name==="박준호")return; /* 일부는 미응시로 남긴다 */
       const skill=.5+r()*.48,answers={},matrix={};
       for(const q of Q){
         if(q.type==="matrix"){for(const it of q.items){const hard=["m7","m8","m10","m15"].includes(it.id)?.15:0;matrix[it.id]=r()<skill+.1-hard?it.a:(it.a==="보통"?"특별":"보통")}}
