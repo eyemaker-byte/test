@@ -695,7 +695,7 @@ function deleteRecords(ids){
 }
 const SEL=new Set();
 /* ---------- 상태 ---------- */
-let S={view:"start",dept:"",name:"",exam:"",aExam:"agm",session:null,qi:0,last:null,adminIn:false,tab:"status",fDept:"",fText:""};
+let S={view:"start",dept:"",name:"",exam:"",aExam:"all",session:null,qi:0,last:null,adminIn:false,tab:"status",fDept:"",fText:""};
 let tick=null;
 
 function route(){
@@ -874,10 +874,10 @@ function vAdmin(){
   setExam(S.aExam);
   const recs=allRecords().filter(r=>exOf(r)===S.aExam),useSample=store.get("sample",true);
   const tabs=[["status","응시 현황"],["records","응시 기록"],["items","문항 분석"],["org","조직별 결과"]];
-  let body=S.tab==="status"?aStatus(recs):S.tab==="records"?aRecords(recs):S.tab==="org"?aOrg(recs):aItems(recs);
+  let body=S.aExam==="all"?(S.tab==="status"?allStatus():S.tab==="records"?allRecordsView():S.tab==="org"?allOrg():allItems()):S.tab==="status"?aStatus(recs):S.tab==="records"?aRecords(recs):S.tab==="org"?aOrg(recs):aItems(recs);
   return `<div class="wrap wide">
   <div class="tool"><div><h1 style="font-size:22px;font-weight:600">관리자: ${esc(CFG.round)} 테스트 결과</h1>
-    <div class="tool" style="margin:6px 0"><select class="sel" id="aExam" data-ch="aExam" aria-label="시험 선택">${EXAM_IDS.map(id=>`<option value="${id}" ${id===S.aExam?"selected":""}>${esc(EXAMS[id].title)}</option>`).join("")}</select></div>
+    <div class="tool" style="margin:6px 0"><select class="sel" id="aExam" data-ch="aExam" aria-label="시험 선택"><option value="all" ${S.aExam==="all"?"selected":""}>종합 (두 시험 합산)</option>${EXAM_IDS.map(id=>`<option value="${id}" ${id===S.aExam?"selected":""}>${esc(EXAMS[id].title)}</option>`).join("")}</select></div>
     <p class="desc">데모에서는 이 브라우저에서 응시한 기록과 샘플 기록만 보입니다.</p></div><span class="sp"></span>
     <label class="sw"><input type="checkbox" id="swSample" data-ch="sample" ${useSample?"checked":""}>샘플 기록 포함</label>
     <button class="btn out sm" data-act="dlCsv">엑셀용 CSV 내려받기</button>
@@ -918,6 +918,62 @@ function aRecords(recs){
   ${list.length?list.map(r=>`<tr class="click" data-act="detail" data-id="${esc(r.id)}" tabindex="0"><td data-act="sel" data-id="${esc(r.id)}" style="cursor:default"><input type="checkbox" class="ck" aria-label="${esc(r.name)} 기록 선택" ${SEL.has(r.id)?"checked":""}></td><td>${esc(r.dept)}</td><td><b>${esc(r.name)}</b></td><td>${r.attempt}회차</td><td>${fmtDT(r.start)}</td><td>${fmtDT(r.end)}</td><td>${fmtDur(r.dur)}</td><td><b>${r.score}</b></td>
     <td><span class="badge ${r.pass?"ok":"bad"}">${r.pass?"합격":"불합격"}</span></td><td>${r.sample?'<span class="badge mut">샘플</span>':""}${r.auto?'<span class="badge mut">시간 종료</span>':""}${rt[rk(exOf(r),r.dept,r.name)]?'<span class="badge">재응시 허용됨</span>':""}</td></tr>`).join(""):'<tr><td colspan="10" class="small">조건에 맞는 기록이 없습니다.</td></tr>'}
   </tbody></table></div></div></div>`;
+}
+/* ---------- 종합: 두 시험을 사람 기준으로 합친다 (시험별 최근 회차, 종합 점수는 두 점수의 평균) ---------- */
+function allPeople(){
+  const all=allRecords(),A=latestByPerson(all.filter(r=>exOf(r)==="agm")),E=latestByPerson(all.filter(r=>exOf(r)==="eagm"));
+  return Object.entries(ROSTER).flatMap(([d,ns])=>ns.map(n=>{const a=A[d+"/"+n]||null,e=E[d+"/"+n]||null;
+    return {d,n,k:rankOf(d,n),a,e,total:a&&e?Math.round((a.score+e.score)/2*10)/10:null,pass:!!(a&&e&&a.pass&&e.pass)}}));
+}
+const avgTxt=a=>a.length?Math.round(a.reduce((x,y)=>x+y,0)/a.length*10)/10+"점":"-";
+const T_A=()=>EXAMS.agm.title,T_E=()=>EXAMS.eagm.title;
+function allGroupRow(label,ps,withMiss){
+  const a=ps.filter(p=>p.a),e=ps.filter(p=>p.e),b=ps.filter(p=>p.a&&p.e),miss=ps.filter(p=>!(p.a&&p.e));
+  return `<tr><td><b>${esc(label)}</b></td><td>${ps.length}</td><td>${a.length}</td><td>${e.length}</td><td>${b.length}</td><td>${avgTxt(a.map(p=>p.a.score))}</td><td>${avgTxt(e.map(p=>p.e.score))}</td><td><b>${avgTxt(b.map(p=>p.total))}</b></td><td>${b.length?Math.round(b.filter(p=>p.pass).length/b.length*100)+"%":"-"}</td>${withMiss?`<td class="wrapc">${miss.length?miss.map(p=>esc(p.n)).join(", "):'<span class="small">없음</span>'}</td>`:""}</tr>`;
+}
+const allHead=m=>`<thead><tr><th>구분</th><th>대상</th><th>${esc(T_A())}<br>응시</th><th>${esc(T_E())}<br>응시</th><th>두 시험<br>모두 응시</th><th>${esc(T_A())}<br>평균</th><th>${esc(T_E())}<br>평균</th><th>종합 평균</th><th>모두 합격</th>${m?"<th>두 시험을 마치지 않은 사람</th>":""}</tr></thead>`;
+const ALL_NOTE="종합 점수는 두 시험 점수의 평균이고, 두 시험을 모두 응시한 사람만 계산합니다. 모두 합격은 두 시험 각각 합격 기준을 넘은 경우입니다. 여러 번 응시했으면 시험별 최근 회차를 씁니다.";
+function allStatus(){
+  const ps=allPeople(),b=ps.filter(p=>p.a&&p.e);
+  return `<div class="tiles">
+    <div class="card tile"><span>응시 대상</span><b>${ps.length}명</b></div>
+    <div class="card tile"><span>두 시험 모두 응시</span><b>${b.length}명</b></div>
+    <div class="card tile"><span>종합 평균</span><b>${avgTxt(b.map(p=>p.total))}</b></div>
+    <div class="card tile"><span>두 시험 모두 합격</span><b>${b.filter(p=>p.pass).length}명</b></div></div>
+  <div class="card"><div class="card-h"><h2>소속별 종합 현황</h2><p class="desc">${ALL_NOTE}</p></div>
+  <div class="card-c"><div class="tw"><table>${allHead(true)}<tbody>${Object.keys(ROSTER).map(d=>allGroupRow(d,ps.filter(p=>p.d===d),true)).join("")}</tbody></table></div></div></div>`;
+}
+function allRecordsView(){
+  let ps=allPeople().filter(p=>p.a||p.e);
+  if(S.fDept)ps=ps.filter(p=>p.d===S.fDept);
+  if(S.fText)ps=ps.filter(p=>p.n.includes(S.fText));
+  const v=p=>p.total==null?-1:p.total;
+  ps.sort((x,y)=>S.sort==="asc"?(x.total==null)-(y.total==null)||v(x)-v(y):v(y)-v(x));
+  const sc=r=>r?`<b>${r.score}</b> <span class="badge ${r.pass?"ok":"bad"}">${r.pass?"합격":"불합격"}</span>`:'<span class="small">미응시</span>';
+  return `<div class="card"><div class="card-h"><h2>종합 응시 기록</h2><p class="desc">한 사람을 한 줄로 보여 줍니다. ${ALL_NOTE} 문항별 답을 보거나 기록을 삭제하려면 위에서 시험을 선택하세요.</p></div>
+  <div class="card-c"><div class="tool">
+    <select class="sel" id="fDept" data-ch="fDept" aria-label="소속 필터"><option value="">전체 소속</option>${Object.keys(ROSTER).map(d=>`<option ${d===S.fDept?"selected":""}>${esc(d)}</option>`).join("")}</select>
+    <input class="inp" id="fText" data-in="fText" placeholder="이름 검색" value="${esc(S.fText)}" aria-label="이름 검색">
+    <span class="small">${ps.length}명</span></div>
+  <div class="tw"><table><thead><tr><th>소속</th><th>이름</th><th>직급</th><th>${esc(T_A())}</th><th>${esc(T_E())}</th><th><button class="thb" data-act="sortScore" aria-label="종합 점수로 정렬">종합 점수 ${S.sort==="asc"?"▲":"▼"}</button></th><th>종합 결과</th></tr></thead><tbody>
+  ${ps.length?ps.map(p=>`<tr><td>${esc(p.d)}</td><td><b>${esc(p.n)}</b></td><td>${esc(p.k)}</td><td>${sc(p.a)}</td><td>${sc(p.e)}</td><td>${p.total==null?'<span class="small">-</span>':"<b>"+p.total+"</b>"}</td><td>${p.total==null?'<span class="badge mut">미완료</span>':`<span class="badge ${p.pass?"ok":"bad"}">${p.pass?"모두 합격":"불합격 있음"}</span>`}</td></tr>`).join(""):'<tr><td colspan="7" class="small">조건에 맞는 기록이 없습니다.</td></tr>'}
+  </tbody></table></div></div></div>`;
+}
+function allOrg(){
+  const ps=allPeople();
+  return `<div class="card"><div class="card-h"><h2>본부별 종합 결과</h2><p class="desc">${ALL_NOTE}</p></div>
+    <div class="card-c"><div class="tw"><table>${allHead(false)}<tbody>${Object.keys(ROSTER).map(d=>allGroupRow(d,ps.filter(p=>p.d===d))).join("")}</tbody></table></div></div></div>
+  <div class="card"><div class="card-h"><h2>직급별 종합 결과</h2><p class="desc">EMC는 소속이 EMC인 사람이고, 실장에는 직함이 이사·상무인 사람을 포함합니다. 문항별 정답률은 위에서 시험을 선택하면 볼 수 있습니다.</p></div>
+    <div class="card-c"><div class="tw"><table>${allHead(false)}<tbody>${RANK_ORDER.map(k=>allGroupRow(k,ps.filter(p=>p.k===k))).join("")}</tbody></table></div></div></div>`;
+}
+function allItems(){
+  const all=allRecords();let h="";
+  for(const id of EXAM_IDS){setExam(id);h+=`<h2 style="font-size:18px;font-weight:600;margin-top:8px">${esc(EXAMS[id].title)}</h2>`+aItems(all.filter(r=>exOf(r)===id))}
+  setExam("agm");return h;
+}
+function allCsv(){
+  const rows=[["소속","이름","직급",T_A()+" 점수",T_A()+" 결과",T_E()+" 점수",T_E()+" 결과","종합 점수","종합 결과"]].concat(allPeople().map(p=>[p.d,p.n,p.k,p.a?p.a.score:"",p.a?(p.a.pass?"합격":"불합격"):"미응시",p.e?p.e.score:"",p.e?(p.e.pass?"합격":"불합격"):"미응시",p.total==null?"":p.total,p.total==null?"미완료":(p.pass?"모두 합격":"불합격 있음")]));
+  return rows.map(row=>row.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(",")).join("\n");
 }
 /* 조직별 결과: 본부별·직급별 정답률 (한 사람이 여러 번 응시했으면 최근 회차 기준) */
 function unitCount(r){let c=0,t=0;for(const q of Q){if(q.type==="matrix"){for(const it of q.items){t++;if(r.matrix[it.id]===it.a)c++}}else{t++;if(isOk(q,r.answers[q.id]))c++}}return [c,t]}
@@ -965,6 +1021,7 @@ function aItems(recs){
     <div class="card-c"><div class="tw"><table><thead><tr><th>의안</th><th>정답</th><th>정답률</th><th></th></tr></thead><tbody>${mrows}</tbody></table></div></div></div>`:""}`;
 }
 function csv(){
+  if(S.aExam==="all")return allCsv();
   setExam(S.aExam);
   const head=["소속","이름","회차","시작","제출","소요(초)","점수","결과"].concat(Q.filter(q=>q.type!=="matrix").map(q=>q.n+"번"),MX.map(m=>MXQ.n+"번-"+m.t),["샘플"]);
   const lines=allRecords().filter(r=>exOf(r)===EXAM).map(r=>[r.dept,r.name,r.attempt,fmtDT(r.start),fmtDT(r.end),r.dur,r.score,r.pass?"합격":"불합격"]
