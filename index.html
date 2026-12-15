@@ -535,7 +535,7 @@ function goAdmin(on){ADMIN=on;try{history.replaceState(null,"",on?"#admin":locat
 
 function render(){
   const top=$("#topRight");
-  top.innerHTML=S.view==="admin"?'<button class="btn out sm" data-act="toExam">응시 화면으로</button>':(S.view==="start"?'<button class="btn ghost sm" data-act="toAdmin">관리자</button>':"");
+  top.innerHTML=S.view==="admin"?'<button class="btn out sm" data-act="toExam">응시 화면으로</button>':(S.view==="start"?'<button class="btn ghost sm" data-act="toAdmin">관리자</button>':(S.view==="quiz"?'<div class="tool"><button class="btn out sm" data-act="askQuit">홈으로</button><button class="btn sm" data-act="askSubmit">시험 종료</button></div>':""));
   const app=$("#app");
   if(S.view==="start")app.innerHTML=vStart();
   else if(S.view==="quiz"){app.innerHTML=vQuiz();startTick()}
@@ -810,10 +810,13 @@ document.addEventListener("click",e=>{
   else if(a==="go"){S.qi=+t.dataset.i;saveSes();render()}
   else if(a==="askSubmit"){
     const miss=ses.order.map((id,i)=>answered(ses,id)?null:i+1).filter(Boolean);
-    openDlg(`<h2>제출하시겠습니까?</h2><p class="desc">${miss.length?`아직 답하지 않은 문항이 있습니다: ${miss.join(", ")}번. 미응답은 오답으로 채점됩니다.`:"모든 문항에 답했습니다."} 제출한 뒤에는 답을 고칠 수 없습니다.</p>
+    closeDlg();openDlg(`<h2>시험을 종료하고 제출할까요?</h2><p class="desc">${miss.length?`아직 답하지 않은 문항이 있습니다: ${miss.join(", ")}번. 미응답은 오답으로 채점됩니다.`:"모든 문항에 답했습니다."} 제출하면 바로 채점되고, 그 뒤에는 답을 고칠 수 없습니다.</p>
       <div class="dlg-f"><button class="btn out" data-act="dlgClose">계속 풀기</button><button class="btn" data-act="submit">제출</button></div>`)}
   else if(a==="toExam")goAdmin(false);
   else if(a==="toAdmin")goAdmin(true);
+  else if(a==="askQuit"){openDlg(`<h2>응시를 그만두고 홈으로 나갈까요?</h2><p class="desc">지금까지 고른 답은 저장되지 않고 응시 기록도 남지 않습니다. 나중에 처음부터 다시 응시할 수 있습니다.</p><p class="desc">지금까지의 답으로 채점받으려면 시험 종료를 누르세요.</p>
+      <div class="dlg-f"><button class="btn out" data-act="dlgClose">계속 풀기</button><button class="btn" data-act="quit">홈으로 나가기</button></div>`)}
+  else if(a==="quit"){closeDlg();clearInterval(tick);tick=null;store.del("session");S.session=null;S.last=null;S.dept="";S.name="";S.exam="";S.view="start";render()}
   else if(a==="dlgClose")closeDlg();
   else if(a==="submit"){closeDlg();submit(false)}
   else if(a==="home"){S.last=null;S.dept="";S.name="";S.exam="";S.view="start";render()}
