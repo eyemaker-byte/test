@@ -88,6 +88,33 @@ select.sel:disabled{opacity:.5}
 .mrow{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--border)}
 .mrow:last-child{border-bottom:0}
 .mrow .nm{flex:1;font-size:15px;min-width:0}
+.edu{display:grid;grid-template-columns:250px minmax(0,1fr);gap:20px;max-width:1400px;margin:0 auto;padding:24px 16px 64px;align-items:start}
+.toc{position:sticky;top:76px;display:flex;flex-direction:column;gap:2px;padding:12px;max-height:calc(100vh - 100px);overflow:auto}
+.toc h3{font-size:13px;font-weight:600;color:var(--muted-fg);padding:6px 8px}
+.toc button{display:flex;gap:8px;align-items:baseline;text-align:left;border:0;background:transparent;color:var(--fg);font:inherit;font-size:14px;padding:7px 8px;border-radius:calc(var(--radius) - 2px);cursor:pointer}
+.toc button[aria-current="true"]{background:var(--muted);font-weight:600}
+.toc button:disabled{color:var(--muted-fg);cursor:default}
+.toc button i{font-style:normal;color:var(--muted-fg);font-size:12px;min-width:18px}
+.slide{min-height:540px;padding:40px 48px;font-size:19px;line-height:1.7;display:flex;flex-direction:column;gap:18px}
+.slide h2{font-size:30px;font-weight:600;line-height:1.3}
+.slide h3{font-size:20px;font-weight:600}
+.slide ul,.slide ol{padding-left:24px;display:flex;flex-direction:column;gap:6px}
+.slide table{font-size:17px}.slide td,.slide th{white-space:normal;vertical-align:top}
+.slide .lead{font-size:21px;color:var(--muted-fg)}
+.kp{border:1px solid var(--border);border-radius:var(--radius);background:var(--muted);padding:14px 18px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.bx{border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px;background:var(--bg)}
+.bx b{display:block;font-size:19px}.bx span{font-size:16px;color:var(--muted-fg)}
+.org{display:flex;flex-direction:column;gap:6px;align-items:stretch;text-align:center}
+.org .arr{font-size:15px;color:var(--muted-fg)}
+.tl{display:grid;grid-template-columns:repeat(6,1fr);gap:10px}
+.tl div{border-top:3px solid var(--primary);padding-top:10px;font-size:16px;line-height:1.5}.tl b{display:block}.tl span{color:var(--muted-fg);font-size:14px}
+a.lw{font-size:14px;font-weight:600;border:1px solid var(--border);border-radius:999px;padding:1px 9px;white-space:nowrap;color:var(--fg);text-decoration:none}
+a.lw:hover{border-color:var(--fg)}
+.snav{display:flex;gap:8px;align-items:center;padding:14px 24px;border-top:1px solid var(--border)}
+.sq{display:flex;flex-direction:column;gap:8px}
+.sq .opt[data-st="ok"]{border-color:var(--ok);background:var(--ok-bg)}.sq .opt[data-st="bad"]{border-color:var(--bad);background:var(--bad-bg)}
+:fullscreen{background:var(--bg);overflow:auto}
 .modes{display:grid;grid-template-columns:1fr 1fr;gap:16px}
 .mode{display:flex;flex-direction:column;gap:8px;align-items:flex-start;text-align:left;border:1px solid var(--border);border-radius:calc(var(--radius) + 4px);padding:28px 24px;background:var(--card);color:var(--fg);font:inherit;cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.05)}
 .mode:hover,.mode:focus-visible{border-color:var(--fg)}
@@ -174,6 +201,7 @@ button,select,a{touch-action:manipulation;-webkit-tap-highlight-color:transparen
  .dlg-f .btn{flex:1}
  .toast{left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom));text-align:center}
  .score b{font-size:48px}
+ .edu{grid-template-columns:1fr;padding:12px 12px 64px}.toc{position:static;max-height:220px}.slide{padding:22px 18px;font-size:17px;min-height:0}.slide h2{font-size:23px}.two{grid-template-columns:1fr}.tl{grid-template-columns:1fr 1fr}.snav{padding:12px}
  .modes{grid-template-columns:1fr}.att{grid-template-columns:repeat(auto-fill,minmax(96px,1fr))}.att label{padding:10px 2px;font-size:15px}
  .rev{padding:12px}.rev dl{grid-template-columns:1fr}.rev dt{margin-top:4px}
  .tabs{align-self:stretch;display:grid;grid-template-columns:repeat(2,1fr)}.tabs button{padding:9px 6px}
@@ -839,7 +867,7 @@ function goAdmin(on){ADMIN=on;try{history.replaceState(null,"",on?"#admin":locat
 
 function render(){
   const top=$("#topRight");
-  top.innerHTML=S.view==="admin"?'<button class="btn out sm" data-act="toExam">응시 화면으로</button>':(S.view==="home"?'<button class="btn ghost sm" data-act="toAdmin">관리자</button>':S.view==="start"||S.view==="edu"?'<button class="btn out sm" data-act="home">처음으로</button>':S.view==="eduRun"?(S.adminIn?'<button class="btn sm" data-act="askEduEnd">교육 종료</button>':'<button class="btn out sm" data-act="home">처음으로</button>'):(S.view==="quiz"?'<div class="tool"><button class="btn out sm" data-act="askQuit">홈으로</button><button class="btn sm" data-act="askSubmit">시험 종료</button></div>':""));
+  top.innerHTML=S.view==="admin"?'<button class="btn out sm" data-act="toExam">응시 화면으로</button>':(S.view==="home"?'<button class="btn ghost sm" data-act="toAdmin">관리자</button>':S.view==="start"||S.view==="edu"?'<button class="btn out sm" data-act="home">처음으로</button>':S.view==="eduRun"?(S.adminIn?(E.preview?'<button class="btn out sm" data-act="eduPrevClose">미리 보기 닫기</button>':'<div class="tool"><button class="btn out sm" data-act="eduAtt">참석자</button><button class="btn sm" data-act="askEduEnd">교육 종료</button></div>'):'<button class="btn out sm" data-act="home">처음으로</button>'):(S.view==="quiz"?'<div class="tool"><button class="btn out sm" data-act="askQuit">홈으로</button><button class="btn sm" data-act="askSubmit">시험 종료</button></div>':""));
   const app=$("#app");
   if(S.view==="home")app.innerHTML=vHome();
   else if(S.view==="edu"||S.view==="eduRun")app.innerHTML=!S.adminIn?vLogin("교육은 관리자만 진행할 수 있습니다."):S.view==="edu"?vEdu():vEduRun();
@@ -862,10 +890,131 @@ function canStart(){
   return {ok:false,why:`${S.name} 님은 ${EXAMS[S.exam].title} 시험에 이미 응시했습니다(${lastR.score}점). 재응시는 관리자가 허용한 경우에만 가능합니다.`};
 }
 /* ---------- 교육 세션: 교육 일시와 참석자를 기록하고 교육을 진행한다 ---------- */
-/* 교육 과정: 챕터 내용은 chapters 배열에 넣는다 (현재 준비 중) */
-const COURSES={agm:{title:"주주총회",desc:"상장회사 주주총회의 기본 내용과 상장회사 특례",chapters:[]}};
+/* 조문 링크 칩 */
+const lw=(law,art,label)=>`<a class="lw" href="https://www.law.go.kr/법령/${law}/제${art}" target="_blank" rel="noopener">${label||law+" 제"+art}</a>`;
+const CH1=[
+{t:"1챕터. 주식회사와 주주총회",h:`<p class="lead">주주총회가 무엇이고, 회사 안에서 어떤 자리에 있는지 이해합니다.</p>
+<h3>이 챕터를 마치면</h3>
+<ul><li>주식회사의 주주, 이사회, 대표이사, 감사가 각각 무슨 일을 하는지 설명할 수 있습니다.</li>
+<li>주주총회가 결정할 수 있는 일과 결정할 수 없는 일을 구분할 수 있습니다.</li>
+<li>정기총회와 임시총회, 상장회사와 비상장회사의 차이를 말할 수 있습니다.</li>
+<li>주주총회가 준비부터 마무리까지 어떤 순서로 진행되는지 큰 그림을 그릴 수 있습니다.</li></ul>
+<div class="kp">예상 시간 30분 · 확인 문제 3개</div>`},
+{t:"왜 이것부터 배우는가",h:`<p>현장에서 받는 질문은 대부분 "이건 누가 결정하는 일인가"와 "이 사람이 의결권이 있는가"로 모입니다.</p>
+<ul><li>주주가 "대표이사를 지금 여기서 바꾸자"고 하면 받아야 하는가</li>
+<li>의장이 "이 안건은 이사회에서 정하겠다"고 하면 맞는 말인가</li>
+<li>임시총회라서 절차를 줄여도 되는가</li></ul>
+<div class="kp">이 질문에 답하려면 먼저 회사의 구조와 주주총회의 권한 범위를 알아야 합니다. 뒤의 모든 챕터가 이 구조 위에 쌓입니다.</div>`},
+{t:"주식회사란",h:`<p>주식회사는 여러 사람이 돈을 내어 만들고, 낸 돈만큼 <b>주식</b>을 나눠 갖는 회사입니다.</p>
+<div class="two"><div class="bx"><b>주식</b><span>회사에 대한 지분을 잘게 나눈 단위입니다. 1주, 2주처럼 셉니다.</span></div>
+<div class="bx"><b>주주</b><span>주식을 가진 사람입니다. 개인, 법인, 기관투자자, 외국인 모두 주주가 될 수 있습니다.</span></div>
+<div class="bx"><b>유한책임</b><span>주주는 자기가 낸 돈(주식 인수가액)까지만 책임집니다. 회사가 빚을 져도 주주 개인 재산으로 갚지 않습니다. ${lw("상법","331조")}</span></div>
+<div class="bx"><b>소유와 경영의 분리</b><span>주주가 직접 경영하지 않고, 주주가 뽑은 이사들이 경영합니다.</span></div></div>
+<div class="kp">주주는 경영을 직접 하지 않는 대신, <b>주주총회</b>에서 경영진을 뽑고 중요한 일을 결정합니다. 그래서 주주총회가 필요합니다.</div>`},
+{t:"주주가 가진 권리",h:`<p>주주의 권리는 크게 두 가지로 나뉩니다.</p>
+<div class="tw"><table><thead><tr><th>구분</th><th>뜻</th><th>예</th></tr></thead><tbody>
+<tr><td><b>자익권</b></td><td>주주 자신의 경제적 이익을 위한 권리</td><td>배당을 받을 권리, 신주를 인수할 권리, 회사가 청산될 때 남은 재산을 나눠 받을 권리</td></tr>
+<tr><td><b>공익권</b></td><td>회사 운영에 참여하는 권리</td><td><b>의결권</b>, 주주제안권, 임시총회 소집청구권, 회계장부 열람권, 대표소송 제기권</td></tr></tbody></table></div>
+<ul><li>의결권은 <b>1주마다 1개</b>입니다. 사람 수가 아니라 주식 수로 표를 셉니다. ${lw("상법","369조")}</li>
+<li>공익권 중 일부는 주식을 일정 비율 이상 가진 주주만 행사할 수 있습니다. 이를 소수주주권이라고 하며 6챕터에서 다룹니다.</li></ul>
+<div class="kp">주주총회 실무의 중심은 <b>의결권</b>입니다. 누가 몇 주의 의결권을 갖고, 어떻게 행사했는지를 정확히 세는 일이 우리 업무의 핵심입니다.</div>`},
+{t:"주식회사의 기관 구조",h:`<p>주식회사에는 역할이 다른 기관이 있고, 서로 견제합니다.</p>
+<div class="org"><div class="bx"><b>주주총회</b><span>주주 전체의 회의. 이사와 감사를 뽑고 회사의 기본 사항을 결정</span></div>
+<div class="arr">▼ 이사 선임·해임 &nbsp;&nbsp;&nbsp; ▼ 감사 선임·해임</div>
+<div class="two"><div class="bx"><b>이사회</b><span>이사 전원의 회의. 업무집행에 관한 의사결정, 이사의 직무 감독</span></div>
+<div class="bx"><b>감사 또는 감사위원회</b><span>이사의 직무집행과 회계를 감사</span></div></div>
+<div class="arr">▼ 대표이사 선정</div>
+<div class="bx"><b>대표이사</b><span>회사를 대표하고 업무를 집행</span></div></div>
+<p>주주총회는 경영을 직접 하지 않습니다. 경영할 사람을 뽑고, 그 결과를 보고받고, 회사의 뼈대를 바꾸는 일을 결정합니다.</p>`},
+{t:"기관별 역할과 근거",h:`<div class="tw"><table><thead><tr><th>기관</th><th>구성</th><th>하는 일</th><th>근거</th></tr></thead><tbody>
+<tr><td><b>주주총회</b></td><td>주주 전원</td><td>이사·감사 선임과 해임, 재무제표 승인, 정관 변경, 합병 등 회사의 기본 사항 결정</td><td>${lw("상법","361조")}</td></tr>
+<tr><td><b>이사회</b></td><td>이사 전원 (원칙 3명 이상)</td><td>중요한 자산의 처분, 대규모 차입 등 업무집행 결정, 주주총회 소집 결정, 이사의 직무집행 감독</td><td>${lw("상법","393조")} ${lw("상법","383조")}</td></tr>
+<tr><td><b>대표이사</b></td><td>이사 중에서 선정</td><td>회사를 대표, 이사회가 정한 업무를 집행. 보통 주주총회 의장을 맡음</td><td>${lw("상법","389조")}</td></tr>
+<tr><td><b>감사</b></td><td>주주총회에서 선임</td><td>이사의 직무집행 감사, 회계 감사, 주주총회에 감사 결과 보고</td><td>${lw("상법","409조")} ${lw("상법","412조")}</td></tr>
+<tr><td><b>감사위원회</b></td><td>이사회 안의 위원회 (3명 이상)</td><td>감사를 대신하는 기관. 큰 상장회사는 의무 설치</td><td>${lw("상법","415조의2")}</td></tr></tbody></table></div>
+<div class="kp">회사는 감사와 감사위원회 중 하나만 둡니다. 어느 쪽을 두는지에 따라 주주총회에 올라오는 의안 이름과 의결권 제한 방식이 달라집니다. 12챕터에서 자세히 다룹니다.</div>`},
+{t:"주주총회란",h:`<p class="lead">주주 전원으로 구성되어, 회사의 기본적인 사항을 결정하는 최고 의사결정기관입니다.</p>
+<div class="kp"><b>주주총회는 만능이 아닙니다.</b><br>주주총회는 <b>상법 또는 정관에 정해진 사항만</b> 결의할 수 있습니다. ${lw("상법","361조")}</div>
+<ul><li>법이나 정관이 주주총회 권한으로 정하지 않은 일은 이사회나 대표이사가 결정합니다.</li>
+<li>주주총회에서 권한 밖의 일을 결의해도 그 결의는 효력이 없습니다.</li>
+<li>반대로 법이 주주총회 권한으로 정한 일(예: 이사 선임)을 이사회가 대신 결정할 수도 없습니다.</li></ul>
+<p>그래서 주주가 총회장에서 "신제품 가격을 내려라"를 표결에 부치자고 해도, 그것은 주주총회가 결의할 사항이 아닙니다. 질의나 의견으로는 말할 수 있습니다.</p>`},
+{t:"주주총회가 결정하는 일",h:`<div class="tw"><table><thead><tr><th>분야</th><th>결의 사항</th><th>근거</th></tr></thead><tbody>
+<tr><td><b>임원</b></td><td>이사 선임 · 이사 해임 · 감사 선임 · 이사와 감사의 보수 한도</td><td>${lw("상법","382조")} ${lw("상법","385조")} ${lw("상법","409조")} ${lw("상법","388조")}</td></tr>
+<tr><td><b>재무</b></td><td>재무제표 승인 · 이익배당</td><td>${lw("상법","449조")} ${lw("상법","462조")}</td></tr>
+<tr><td><b>회사의 뼈대</b></td><td>정관 변경 · 합병 · 분할 · 영업 전부 또는 중요한 일부의 양도 · 자본금 감소 · 해산</td><td>${lw("상법","433조")} ${lw("상법","522조")} ${lw("상법","530조의3")} ${lw("상법","374조")} ${lw("상법","438조")} ${lw("상법","518조")}</td></tr></tbody></table></div>
+<ul><li>매년 정기총회에 거의 빠짐없이 올라오는 의안은 <b>재무제표 승인, 이사 선임, 이사 보수한도 승인</b>입니다.</li>
+<li>회사의 뼈대를 바꾸는 의안은 대부분 요건이 더 엄격한 <b>특별결의</b>가 필요합니다.</li>
+<li>정관에 정해 두면 재무제표 승인과 배당을 이사회가 결정하는 회사도 있습니다. 이때는 총회에서 승인하지 않고 보고만 합니다. ${lw("상법","449조의2")}</li></ul>`},
+{t:"이사회가 결정하는 일과 비교",h:`<div class="tw"><table><thead><tr><th>주주총회가 결정</th><th>이사회가 결정</th></tr></thead><tbody>
+<tr><td>이사·감사를 누구로 뽑을지</td><td>이사 중 누구를 대표이사로 할지 ${lw("상법","389조")}<br><span class="small">정관으로 주주총회에서 정하게 할 수도 있습니다</span></td></tr>
+<tr><td>이사 보수의 한도</td><td>한도 안에서 이사별로 얼마를 줄지 (보통 이사회에 위임)</td></tr>
+<tr><td>정관 변경, 합병, 분할</td><td>신주 발행, 사채 발행 ${lw("상법","416조")} ${lw("상법","469조")}</td></tr>
+<tr><td>총회에 올라온 의안의 가결·부결</td><td>주주총회를 언제, 어디서, 어떤 의안으로 열지 ${lw("상법","362조")}</td></tr></tbody></table></div>
+<div class="kp"><b>현장 적용</b><br>"대표이사를 지금 해임하자"는 주주의 요구는 두 가지 이유로 그 자리에서 표결할 수 없습니다. 대표이사 선정과 해임은 원칙적으로 이사회 권한이고, 이사 해임이라 하더라도 소집통지에 없던 의안은 결의할 수 없기 때문입니다.</div>`},
+{t:"정기총회와 임시총회",h:`<div class="two"><div class="bx"><b>정기주주총회</b><span>매년 1회, 일정한 시기에 엽니다. 지난 사업연도의 재무제표를 승인하고 임기가 끝난 임원을 새로 뽑습니다.</span></div>
+<div class="bx"><b>임시주주총회</b><span>필요할 때 수시로 엽니다. 합병 승인, 임원 보선, 정관 변경처럼 정기총회까지 기다릴 수 없는 일을 다룹니다.</span></div></div>
+<p>${lw("상법","365조")}</p>
+<ul><li>두 총회는 <b>여는 시기만 다릅니다.</b> 소집 절차, 결의 요건, 의결권 행사 방법은 똑같습니다. 임시총회라고 절차를 줄일 수 없습니다.</li>
+<li>우리나라 상장회사 대부분은 12월 결산이라 정기총회가 <b>3월</b>에 몰립니다. 주주를 확정하는 기준일로부터 3개월 안에 총회를 열어야 하기 때문입니다. ${lw("상법","354조")}</li>
+<li>3월 하순 특정일에 총회가 집중되는 현상을 흔히 "슈퍼 주총데이"라고 부릅니다. 우리 현장지원 업무도 이 시기에 몰립니다.</li></ul>`},
+{t:"상장회사는 무엇이 다른가",h:`<p>상장회사는 주식이 증권시장(유가증권시장, 코스닥시장, 코넥스시장)에서 거래되는 회사입니다.</p>
+<div class="tw"><table><thead><tr><th></th><th>비상장회사</th><th>상장회사</th></tr></thead><tbody>
+<tr><td><b>주주 수</b></td><td>보통 수 명에서 수십 명</td><td>수천 명에서 수백만 명. 매일 바뀜</td></tr>
+<tr><td><b>주주 파악</b></td><td>회사가 주주를 직접 앎</td><td>기준일에 명부를 만들어야 누가 주주인지 알 수 있음</td></tr>
+<tr><td><b>적용 법령</b></td><td>상법</td><td>상법 + <b>상법의 상장회사 특례</b> + 자본시장법 + 거래소 공시규정</td></tr>
+<tr><td><b>공시</b></td><td>의무 거의 없음</td><td>소집 결의, 소집공고, 총회 결과를 모두 공시</td></tr></tbody></table></div>
+<ul><li>상법에는 상장회사에만 적용되는 특례 조항이 따로 있습니다. ${lw("상법","542조의2","상법 제542조의2 이하")}</li>
+<li>특례는 주로 <b>소액주주 보호</b>와 <b>지배주주 견제</b>를 위한 것입니다. 소수주주권 요건 완화, 감사 선임 시 의결권 제한, 소집공고 특례 등이 있습니다.</li></ul>
+<div class="kp">이 과정은 상장회사 주주총회를 기준으로 합니다. 일반 규정을 먼저 설명하고, 상장회사에서 달라지는 점을 그때마다 짚습니다.</div>`},
+{t:"주주총회를 규율하는 규범",h:`<div class="tw"><table><thead><tr><th>규범</th><th>주주총회에서 다루는 내용</th></tr></thead><tbody>
+<tr><td><b>상법</b></td><td>소집, 의결권, 결의 요건, 의사록, 결의의 하자 등 기본 규칙 전부. 상장회사 특례 포함</td></tr>
+<tr><td><b>상법 시행령</b></td><td>상장회사 특례의 구체적 기준, 전자투표와 전자주주총회의 세부 절차</td></tr>
+<tr><td><b>자본시장법</b></td><td>의결권 대리행사 권유(위임장 권유), 사업보고서, 대량보유 보고</td></tr>
+<tr><td><b>전자증권법</b></td><td>상장주식의 전자등록, 기준일에 주주를 확정하는 소유자명세</td></tr>
+<tr><td><b>거래소 공시규정</b></td><td>주주총회 소집 결의와 결과의 공시</td></tr>
+<tr><td><b>회사 정관</b></td><td>의장, 소집지, 결의 요건 가중, 이사 수와 임기, 전자투표 등 회사별 규칙</td></tr></tbody></table></div>
+<div class="kp"><b>정관을 먼저 확인합니다.</b> 법이 "정관으로 달리 정할 수 있다"고 한 부분이 많아 같은 의안도 회사마다 처리 방법이 다릅니다. 현장에 나가기 전에 그 회사의 정관을 읽는 것이 첫 번째 준비입니다.</div>`},
+{t:"주주총회의 전체 흐름",h:`<p>12월 결산 상장회사의 정기주주총회를 기준으로 한 큰 흐름입니다. 날짜는 예시입니다.</p>
+<div class="tl"><div><b>① 기준일</b>12월 31일<br><span>이날 주주명부에 있는 사람이 의결권을 가짐</span></div>
+<div><b>② 소집 결의</b>2월<br><span>이사회가 일시, 장소, 의안을 결정하고 공시</span></div>
+<div><b>③ 소집통지·공고</b>총회 2주 전까지<br><span>주주에게 알리고 참고서류를 공시</span></div>
+<div><b>④ 사전 의결권 행사</b>총회 전<br><span>전자투표, 서면투표, 위임장 권유</span></div>
+<div><b>⑤ 총회 당일</b>3월<br><span>접수, 성립 선언, 보고, 의안 심의와 표결</span></div>
+<div><b>⑥ 사후 절차</b>총회 직후<br><span>결과 공시, 의사록 작성, 등기</span></div></div>
+<div class="tw"><table><thead><tr><th>단계</th><th>이 과정에서 배우는 곳</th></tr></thead><tbody>
+<tr><td>① 기준일과 주주 확정</td><td>2~4챕터 (주식과 의결권, 주주명부, 기준일)</td></tr>
+<tr><td>②③ 소집</td><td>5~7챕터 (소집 절차, 주주의 권리 행사, 공시)</td></tr>
+<tr><td>④ 사전 의결권 행사</td><td>8~9챕터 (행사 방법, 의결권 대리행사 권유)</td></tr>
+<tr><td>⑤ 총회 당일</td><td>10~13챕터 (결의 요건, 의안별 실무, 상장회사 특례, 당일 운영)</td></tr>
+<tr><td>⑥ 사후 절차와 분쟁</td><td>14~15챕터</td></tr></tbody></table></div>`},
+{t:"결의의 종류 미리 보기",h:`<p>주주총회의 결정을 <b>결의</b>라고 합니다. 의안의 무게에 따라 통과 요건이 다릅니다.</p>
+<div class="two"><div class="bx"><b>보통결의</b><span>출석한 주주 의결권의 <b>과반수</b> 찬성, 그리고 그 찬성이 발행주식총수의 <b>4분의 1 이상</b><br>예: 재무제표 승인, 이사 선임, 보수한도 ${lw("상법","368조")}</span></div>
+<div class="bx"><b>특별결의</b><span>출석한 주주 의결권의 <b>3분의 2 이상</b> 찬성, 그리고 그 찬성이 발행주식총수의 <b>3분의 1 이상</b><br>예: 정관 변경, 이사 해임, 합병 ${lw("상법","434조")}</span></div></div>
+<ul><li>두 요건을 <b>모두</b> 채워야 가결됩니다.</li>
+<li>우리 법에는 "주주 몇 명 이상이 출석해야 총회가 열린다"는 출석 정족수가 따로 없습니다. 대신 찬성 주식 수가 발행주식총수의 일정 비율을 넘어야 합니다.</li></ul>
+<div class="kp">계산 방법과 분자·분모에서 빼는 주식은 10챕터에서 실습과 함께 다룹니다. 지금은 "의안마다 요건이 다르다"는 것만 기억하면 됩니다.</div>`},
+{t:"확인 문제 1",quiz:{text:"주주총회의 권한에 대한 설명으로 옳은 것은?",answer:1,options:["주주총회는 최고 기관이므로 회사의 모든 일을 결의할 수 있다","상법 또는 정관에 정해진 사항만 결의할 수 있다","이사회가 동의한 사항만 결의할 수 있다","대표이사가 올린 사항만 결의할 수 있다"],exp:"주주총회는 상법 또는 정관에 정해진 사항에 한해 결의할 수 있습니다(상법 제361조). 그 밖의 업무집행은 이사회와 대표이사의 권한입니다."}},
+{t:"확인 문제 2",quiz:{text:"다음 중 원칙적으로 주주총회가 아니라 이사회가 결정하는 것은?",answer:2,options:["이사 선임","정관 변경","주주총회의 소집 (일시, 장소, 의안)","재무제표 승인"],exp:"주주총회의 소집은 이사회가 결정합니다(상법 제362조). 이사 선임, 정관 변경, 재무제표 승인은 주주총회 결의 사항입니다."}},
+{t:"확인 문제 3",quiz:{text:"정기주주총회와 임시주주총회의 차이로 옳은 것은?",answer:0,options:["여는 시기만 다르고 소집 절차와 결의 요건은 같다","임시총회는 소집통지를 생략할 수 있다","임시총회에서는 특별결의를 할 수 없다","정기총회에서는 재무제표 승인만 다룬다"],exp:"정기총회는 매년 1회 일정한 시기에, 임시총회는 필요할 때 엽니다(상법 제365조). 시기만 다를 뿐 소집 절차, 결의 요건, 의결권 행사 방법은 같습니다."}},
+{t:"1챕터 정리",h:`<ul><li>주식회사는 <b>주주총회, 이사회, 대표이사, 감사(또는 감사위원회)</b>가 역할을 나눠 맡습니다.</li>
+<li>주주총회는 주주 전원의 회의이지만 <b>법과 정관이 정한 사항만</b> 결의합니다.</li>
+<li>주주총회의 주된 일은 <b>임원 선임, 재무제표 승인, 회사의 뼈대 변경</b>입니다.</li>
+<li>정기총회와 임시총회는 <b>시기만 다르고 절차는 같습니다.</b></li>
+<li>상장회사는 주주가 많고 계속 바뀌므로 <b>상장회사 특례, 자본시장법, 공시규정</b>이 추가로 적용됩니다.</li>
+<li>현장에 나가기 전에 그 회사의 <b>정관</b>을 먼저 확인합니다.</li></ul>
+<div class="kp"><b>다음 챕터</b><br>2챕터 "주식과 의결권"에서는 발행주식총수, 의결권 없는 주식, 의결권이 제한되는 경우를 배웁니다.</div>`}
+];
+/* 교육 과정: 챕터 내용은 slides 배열에 넣는다 (비어 있으면 준비 중) */
+const COURSES={agm:{title:"주주총회",desc:"상장회사 주주총회의 기본 내용과 상장회사 특례",chapters:[
+ {id:"c1",title:"주식회사와 주주총회",min:30,slides:CH1},
+ {id:"c2",title:"주식과 의결권",min:45,slides:[]},{id:"c3",title:"주주명부",min:50,slides:[]},{id:"c4",title:"기준일과 주주 확정",min:30,slides:[]},
+ {id:"c5",title:"소집 절차",min:50,slides:[]},{id:"c6",title:"주주의 권리 행사",min:50,slides:[]},{id:"c7",title:"공시와 사전 자료",min:40,slides:[]},
+ {id:"c8",title:"의결권 행사 방법",min:50,slides:[]},{id:"c9",title:"의결권 대리행사 권유",min:45,slides:[]},
+ {id:"c10",title:"결의 요건과 계산",min:60,slides:[]},{id:"c11",title:"의안별 실무",min:60,slides:[]},{id:"c12",title:"상장회사 특례",min:60,slides:[]},
+ {id:"c13",title:"총회 당일 운영",min:60,slides:[]},{id:"c14",title:"사후 절차",min:40,slides:[]},{id:"c15",title:"분쟁과 사고 사례",min:50,slides:[]}]}};
 const COURSE_IDS=["agm"];
-const E={course:"agm",at:"",sel:new Set(),text:""};
+const E={course:"agm",at:"",sel:new Set(),text:"",ch:"",si:0,qa:{},preview:false,runCourse:"agm"};
 function trainings(){return store.get("trainings",[])}
 function nowLocal(){const d=new Date();return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`}
 function activeTraining(){const id=store.get("eduActive",null);return id?trainings().find(t=>t.id===id&&!t.end)||null:null}
@@ -888,30 +1037,42 @@ function vEdu(){
   <div class="card-h"><div class="chips"><span class="badge">교육</span></div><h1>교육 세션 만들기</h1><p class="desc">교육 과정과 일시를 정하고 참석자를 체크한 뒤 교육을 시작하세요.</p></div>
   <div class="card-c">
     <div class="field"><span class="lb" id="lbCourse">교육 과정</span>
-      <div class="opts" role="radiogroup" aria-labelledby="lbCourse">${COURSE_IDS.map(id=>{const x=COURSES[id];return `<button class="opt" role="radio" aria-checked="${E.course===id}" data-act="eCourse" data-v="${id}"><span class="rd" aria-hidden="true"></span><span><b>${esc(x.title)}</b><br><span class="small">${esc(x.desc)} · ${x.chapters.length?x.chapters.length+"개 챕터":"교육 내용 준비 중"}</span></span></button>`}).join("")}</div></div>
+      <div class="opts" role="radiogroup" aria-labelledby="lbCourse">${COURSE_IDS.map(id=>{const x=COURSES[id];return `<button class="opt" role="radio" aria-checked="${E.course===id}" data-act="eCourse" data-v="${id}"><span class="rd" aria-hidden="true"></span><span><b>${esc(x.title)}</b><br><span class="small">${esc(x.desc)} · ${x.chapters.length}개 챕터 중 ${x.chapters.filter(y=>y.slides.length).length}개 준비 완료</span></span></button>`}).join("")}</div></div>
     <div class="field"><label class="lb" for="eAt">교육 일시</label><input class="inp" id="eAt" type="datetime-local" data-ch="eAt" value="${esc(E.at)}" style="max-width:260px"></div>
     <div class="field"><div class="tool"><span class="lb" style="margin:0">참석자</span><span class="badge ${E.sel.size?"ok":"mut"}">${E.sel.size}명 선택 / 전체 ${ROSTER_N()}명</span><span class="sp"></span>
       <input class="inp" id="eText" data-in="eText" placeholder="이름 검색" value="${esc(E.text)}" aria-label="이름 검색">
       <button class="btn out sm" data-act="eAll">전체 선택</button><button class="btn out sm" data-act="eNone">전체 해제</button></div></div>
     ${depts}
   </div>
-  <div class="card-f"><button class="btn" data-act="eduStart" ${E.sel.size&&E.at?"":"disabled"}>교육 시작</button>${E.sel.size?"":'<span class="small">참석자를 한 명 이상 체크하세요.</span>'}</div></div>
+  <div class="card-f"><button class="btn" data-act="eduStart" ${E.sel.size&&E.at?"":"disabled"}>교육 시작</button><button class="btn out" data-act="eduPreview">교육 자료 미리 보기</button>${E.sel.size?"":'<span class="small">참석자를 한 명 이상 체크하세요.</span>'}</div></div>
   <div class="card"><div class="card-h"><h2>교육 이력</h2><p class="desc">행을 누르면 참석자와 불참자를 봅니다. 이력은 이 브라우저에만 저장됩니다.</p></div>
-  <div class="card-c"><div class="tw"><table><thead><tr><th>교육 일시</th><th>교육 과정</th><th>참석</th><th>진행 시간</th><th>상태</th></tr></thead><tbody>
-  ${hist.length?hist.map(t=>`<tr class="click" data-act="eduDetail" data-id="${esc(t.id)}" tabindex="0"><td>${fmtDT(t.at)}</td><td><b>${esc((COURSES[t.course]||{title:t.course}).title)}</b></td><td>${t.att.length}명</td><td>${t.end?fmtDur(Math.round((t.end-t.start)/1000)):"-"}</td><td><span class="badge ${t.end?"mut":"ok"}">${t.end?"종료":"진행 중"}</span></td></tr>`).join(""):'<tr><td colspan="5" class="small">아직 진행한 교육이 없습니다.</td></tr>'}
+  <div class="card-c"><div class="tw"><table><thead><tr><th>교육 일시</th><th>교육 과정</th><th>참석</th><th>진행한 챕터</th><th>진행 시간</th><th>상태</th></tr></thead><tbody>
+  ${hist.length?hist.map(t=>`<tr class="click" data-act="eduDetail" data-id="${esc(t.id)}" tabindex="0"><td>${fmtDT(t.at)}</td><td><b>${esc((COURSES[t.course]||{title:t.course}).title)}</b></td><td>${t.att.length}명</td><td class="wrapc">${esc(eduProg(t))}</td><td>${t.end?fmtDur(Math.round((t.end-t.start)/1000)):"-"}</td><td><span class="badge ${t.end?"mut":"ok"}">${t.end?"종료":"진행 중"}</span></td></tr>`).join(""):'<tr><td colspan="6" class="small">아직 진행한 교육이 없습니다.</td></tr>'}
   </tbody></table></div></div></div></div>`;
 }
+function eduProg(t){const c=COURSES[t.course];if(!c)return "-";const p=t.prog||{};const out=c.chapters.map((ch,i)=>p[ch.id]==null?"":`${i+1}챕터 ${p[ch.id]>=ch.slides.length-1?"완료":(p[ch.id]+1)+"/"+ch.slides.length}`).filter(Boolean);return out.length?out.join(", "):"-"}
+function eduGo(ch,si){
+  E.ch=ch;E.si=si;
+  if(!E.preview){const id=store.get("eduActive",null);store.set("trainings",trainings().map(x=>{if(x.id!==id)return x;const p=Object.assign({},x.prog||{});p[ch]=Math.max(p[ch]==null?-1:p[ch],si);return Object.assign({},x,{prog:p})}))}
+  $("#app").innerHTML=vEduRun();window.scrollTo(0,0);
+}
+function eduMove(d){const c=COURSES[E.runCourse];if(!c)return;const ch=c.chapters.find(x=>x.id===E.ch);if(!ch)return;const n=E.si+d;if(n<0||n>=ch.slides.length)return;eduGo(E.ch,n)}
 function vEduRun(){
-  const t=activeTraining();if(!t){S.view="edu";return vEdu()}
-  const c=COURSES[t.course]||{title:t.course,chapters:[]};
-  return `<div class="wrap wide"><div class="card">
-  <div class="card-h"><div class="chips"><span class="badge ok">교육 진행 중</span><span class="badge">${esc(c.title)}</span><span class="badge mut">참석 ${t.att.length}명</span></div>
-    <h1>${esc(c.title)} 교육</h1><p class="desc">교육 일시 ${fmtDT(t.at)} · 시작 ${fmtDT(t.start)}</p></div>
-  <div class="card-c">
-    ${c.chapters.length?"":`<div class="alert"><b>교육 내용은 준비 중입니다</b><span>챕터 구성이 확정되면 이 화면에 챕터 목록과 교육 자료가 표시됩니다. 지금은 교육 일시와 참석자만 기록됩니다.</span></div>`}
-    <div class="tw"><table><thead><tr><th>소속</th><th>참석</th><th>참석자</th></tr></thead><tbody>${attByDept(t).map(x=>`<tr><td><b>${esc(x.d)}</b></td><td>${x.inn.length} / ${x.inn.length+x.out.length}명</td><td class="wrapc">${x.inn.length?x.inn.map(esc).join(", "):'<span class="small">없음</span>'}</td></tr>`).join("")}</tbody></table></div>
-  </div>
-  <div class="card-f"><button class="btn" data-act="askEduEnd">교육 종료</button></div></div></div>`;
+  const t=E.preview?null:activeTraining();if(!t&&!E.preview){S.view="edu";return vEdu()}
+  const cid=t?t.course:E.course,c=COURSES[cid];E.runCourse=cid;
+  let ch=c.chapters.find(x=>x.id===E.ch&&x.slides.length);
+  if(!ch){ch=c.chapters.find(x=>x.slides.length);if(ch){E.ch=ch.id;E.si=0}}
+  const toc=`<nav class="card toc" aria-label="챕터 목차"><h3>${esc(c.title)} 교육${t?` · 참석 ${t.att.length}명`:" · 미리 보기"}</h3>
+    ${c.chapters.map((x,i)=>`<button data-act="eduCh" data-v="${x.id}" ${x.slides.length?"":"disabled"} aria-current="${ch&&x.id===ch.id}"><i>${i+1}</i><span>${esc(x.title)}${x.slides.length?"":' <span class="small">준비 중</span>'}</span></button>`).join("")}</nav>`;
+  if(!ch)return `<div class="edu">${toc}<div class="card"><div class="card-c"><div class="alert"><b>교육 내용은 준비 중입니다</b><span>챕터가 확정되면 이 화면에 표시됩니다.</span></div></div></div></div>`;
+  if(E.si>=ch.slides.length)E.si=0;
+  const s=ch.slides[E.si],ci=c.chapters.indexOf(ch),key=ch.id+"/"+E.si,pick=E.qa[key];
+  const body=s.quiz?`<p>${esc(s.quiz.text)}</p><div class="sq">${s.quiz.options.map((o,i)=>`<button class="opt" data-act="sq" data-i="${i}" data-st="${pick==null?"":i===s.quiz.answer?"ok":i===pick?"bad":""}"><span class="rd" aria-hidden="true"></span><span>${esc(o)}</span></button>`).join("")}</div>
+    ${pick==null?'<p class="small">보기를 누르면 정답과 풀이가 나옵니다.</p>':`<div class="kp"><b>${pick===s.quiz.answer?"정답입니다":"정답은 「"+esc(s.quiz.options[s.quiz.answer])+"」입니다"}</b><br>${esc(s.quiz.exp)}</div>`}`:s.h;
+  return `<div class="edu">${toc}<div class="card" id="slideCard">
+    <div class="slide"><div class="chips"><span class="badge">${ci+1}챕터 · ${esc(ch.title)}</span><span class="badge mut">${E.si+1} / ${ch.slides.length}</span></div><h2>${esc(s.t)}</h2>${body}</div>
+    <div class="snav"><button class="btn out" data-act="eduPrev" ${E.si?"":"disabled"}>이전</button><button class="btn" data-act="eduNext" ${E.si<ch.slides.length-1?"":"disabled"}>다음</button>
+      <span class="small">키보드 ← → 로도 넘길 수 있습니다</span><span class="sp"></span><button class="btn out sm" data-act="eduFull">전체 화면</button></div></div></div>`;
 }
 function vStart(){
   const st=canStart();
@@ -1333,6 +1494,7 @@ document.addEventListener("input",e=>{
 });
 document.addEventListener("keydown",e=>{
   if(e.key==="Escape")closeDlg();
+  if(S.view==="eduRun"&&S.adminIn&&!document.querySelector(".ov")&&!(e.target.matches&&e.target.matches("input,select,textarea"))){if(e.key==="ArrowRight"||e.key==="PageDown"){e.preventDefault();eduMove(1)}else if(e.key==="ArrowLeft"||e.key==="PageUp"){e.preventDefault();eduMove(-1)}}
   if(e.key==="Enter"&&e.target.dataset.enter==="login")doLogin();
   if(e.key==="Enter"&&e.target.matches("tr.click"))e.target.click();
 });
@@ -1374,11 +1536,11 @@ document.addEventListener("click",e=>{
     const miss=ses.order.map((id,i)=>answered(ses,id)?null:i+1).filter(Boolean);
     closeDlg();openDlg(`<h2>시험을 종료하고 제출할까요?</h2><p class="desc">${miss.length?`아직 답하지 않은 문항이 있습니다: ${miss.join(", ")}번. 미응답은 오답으로 채점됩니다.`:"모든 문항에 답했습니다."} 제출하면 바로 채점되고, 그 뒤에는 답을 고칠 수 없습니다.</p>
       <div class="dlg-f"><button class="btn out" data-act="dlgClose">계속 풀기</button><button class="btn" data-act="submit">제출</button></div>`)}
-  else if(a==="pickMode"){if(t.dataset.v==="test")S.view="start";else S.view=activeTraining()?"eduRun":"edu";render()}
+  else if(a==="pickMode"){E.preview=false;if(t.dataset.v==="test")S.view="start";else S.view=activeTraining()?"eduRun":"edu";render()}
   else if(a==="eCourse"){E.course=t.dataset.v;const y=window.scrollY;render();window.scrollTo(0,y)}
   else if(a==="eAll"||a==="eNone"){E.sel.clear();if(a==="eAll")for(const [d,ns] of Object.entries(ROSTER))for(const n of ns)E.sel.add(d+"/"+n);const y=window.scrollY;render();window.scrollTo(0,y)}
   else if(a==="eduStart"){if(!E.sel.size||!E.at)return;const at=new Date(E.at).getTime();if(isNaN(at)){toast("교육 일시를 다시 입력하세요");return}
-    const rec={id:"e"+Date.now(),course:E.course,at,start:Date.now(),end:null,att:[...E.sel]};store.set("trainings",trainings().concat([rec]));store.set("eduActive",rec.id);E.sel.clear();E.at="";E.text="";S.view="eduRun";render();toast("교육을 시작했습니다")}
+    const rec={id:"e"+Date.now(),course:E.course,at,start:Date.now(),end:null,att:[...E.sel]};store.set("trainings",trainings().concat([rec]));store.set("eduActive",rec.id);E.sel.clear();E.at="";E.text="";E.preview=false;E.ch="";E.si=0;E.qa={};S.view="eduRun";render();toast("교육을 시작했습니다")}
   else if(a==="askEduEnd"){openDlg(`<h2>교육을 종료할까요?</h2><p class="desc">종료 시각이 기록되고 교육 이력에 남습니다.</p><div class="dlg-f"><button class="btn out" data-act="dlgClose">취소</button><button class="btn" data-act="eduEnd">교육 종료</button></div>`)}
   else if(a==="eduEnd"){const id=store.get("eduActive",null);store.set("trainings",trainings().map(x=>x.id===id&&!x.end?Object.assign({},x,{end:Date.now()}):x));store.del("eduActive");closeDlg();S.view="edu";render();toast("교육을 종료했습니다")}
   else if(a==="eduDetail"){const x=trainings().find(r=>r.id===t.dataset.id);if(!x)return;
@@ -1386,9 +1548,17 @@ document.addEventListener("click",e=>{
       <h2>${fmtDT(x.at)} 교육 · 참석 ${x.att.length}명</h2><p class="desc">시작 ${fmtDT(x.start)}${x.end?" · 종료 "+fmtDT(x.end):""}</p>
       <div class="tw"><table><thead><tr><th>소속</th><th>참석</th><th>참석자</th><th>불참자</th></tr></thead><tbody>${attByDept(x).map(g=>`<tr><td><b>${esc(g.d)}</b></td><td>${g.inn.length} / ${g.inn.length+g.out.length}명</td><td class="wrapc">${g.inn.length?g.inn.map(esc).join(", "):'<span class="small">없음</span>'}</td><td class="wrapc">${g.out.length?g.out.map(esc).join(", "):'<span class="small">없음</span>'}</td></tr>`).join("")}</tbody></table></div>
       <div class="dlg-f"><button class="btn out" data-act="askEduDel" data-id="${esc(x.id)}">이 이력 삭제</button>${x.end?"":`<button class="btn out" data-act="eduResume" data-id="${esc(x.id)}">이어서 진행</button>`}<button class="btn" data-act="dlgClose">닫기</button></div>`,true)}
-  else if(a==="eduResume"){store.set("eduActive",t.dataset.id);closeDlg();S.view="eduRun";render()}
+  else if(a==="eduResume"){store.set("eduActive",t.dataset.id);E.preview=false;closeDlg();S.view="eduRun";render()}
   else if(a==="askEduDel"){const id=t.dataset.id;closeDlg();openDlg(`<h2>이 교육 이력을 삭제할까요?</h2><p class="desc">교육 일시와 참석자 기록이 지워지며 되돌릴 수 없습니다.</p><div class="dlg-f"><button class="btn out" data-act="dlgClose">취소</button><button class="btn" data-act="eduDel" data-id="${esc(id)}">삭제</button></div>`)}
   else if(a==="eduDel"){const id=t.dataset.id;store.set("trainings",trainings().filter(x=>x.id!==id));if(store.get("eduActive",null)===id)store.del("eduActive");closeDlg();render();toast("교육 이력을 삭제했습니다")}
+  else if(a==="eduCh"){if(t.disabled)return;eduGo(t.dataset.v,0)}
+  else if(a==="eduPrev")eduMove(-1);
+  else if(a==="eduNext")eduMove(1);
+  else if(a==="sq"){E.qa[E.ch+"/"+E.si]=+t.dataset.i;const y=window.scrollY;$("#app").innerHTML=vEduRun();window.scrollTo(0,y)}
+  else if(a==="eduFull"){try{if(document.fullscreenElement)document.exitFullscreen();else $("#app").requestFullscreen()}catch(_){toast("이 브라우저에서는 전체 화면을 쓸 수 없습니다")}}
+  else if(a==="eduPreview"){E.preview=true;E.ch="";E.si=0;E.qa={};S.view="eduRun";render()}
+  else if(a==="eduPrevClose"){E.preview=false;S.view="edu";render()}
+  else if(a==="eduAtt"){const x=activeTraining();if(!x)return;openDlg(`<h2>참석자 ${x.att.length}명</h2><p class="desc">교육 일시 ${fmtDT(x.at)} · 시작 ${fmtDT(x.start)}</p><div class="tw"><table><thead><tr><th>소속</th><th>참석</th><th>참석자</th></tr></thead><tbody>${attByDept(x).map(g=>`<tr><td><b>${esc(g.d)}</b></td><td>${g.inn.length} / ${g.inn.length+g.out.length}명</td><td class="wrapc">${g.inn.length?g.inn.map(esc).join(", "):'<span class="small">없음</span>'}</td></tr>`).join("")}</tbody></table></div><div class="dlg-f"><button class="btn" data-act="dlgClose">닫기</button></div>`,true)}
   else if(a==="toExam")goAdmin(false);
   else if(a==="toAdmin")goAdmin(true);
   else if(a==="askQuit"){openDlg(`<h2>응시를 그만두고 홈으로 나갈까요?</h2><p class="desc">지금까지 고른 답은 저장되지 않고 응시 기록도 남지 않습니다. 나중에 처음부터 다시 응시할 수 있습니다.</p><p class="desc">지금까지의 답으로 채점받으려면 시험 종료를 누르세요.</p>
