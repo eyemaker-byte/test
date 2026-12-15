@@ -88,6 +88,14 @@ select.sel:disabled{opacity:.5}
 .mrow{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--border)}
 .mrow:last-child{border-bottom:0}
 .mrow .nm{flex:1;font-size:15px;min-width:0}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.mode{display:flex;flex-direction:column;gap:8px;align-items:flex-start;text-align:left;border:1px solid var(--border);border-radius:calc(var(--radius) + 4px);padding:28px 24px;background:var(--card);color:var(--fg);font:inherit;cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.05)}
+.mode:hover,.mode:focus-visible{border-color:var(--fg)}
+.mode b{font-size:20px;font-weight:600}
+.dh{display:flex;gap:10px;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border);padding-bottom:8px}
+.dh label,.att label{display:flex;gap:8px;align-items:center;cursor:pointer}
+.att{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:2px 10px}
+.att label{padding:6px 2px;font-size:14px}
 .seg{display:inline-flex;background:var(--muted);border-radius:var(--radius);padding:3px;gap:2px;flex:none}
 .seg button{border:0;background:transparent;color:var(--muted-fg);font:inherit;font-size:13px;font-weight:500;padding:5px 12px;border-radius:calc(var(--radius) - 2px);cursor:pointer}
 .seg button[aria-pressed="true"]{background:var(--bg);color:var(--fg);box-shadow:0 1px 2px rgba(0,0,0,.12)}
@@ -166,6 +174,7 @@ button,select,a{touch-action:manipulation;-webkit-tap-highlight-color:transparen
  .dlg-f .btn{flex:1}
  .toast{left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom));text-align:center}
  .score b{font-size:48px}
+ .modes{grid-template-columns:1fr}.att{grid-template-columns:repeat(auto-fill,minmax(96px,1fr))}.att label{padding:10px 2px;font-size:15px}
  .rev{padding:12px}.rev dl{grid-template-columns:1fr}.rev dt{margin-top:4px}
  .tabs{align-self:stretch;display:grid;grid-template-columns:repeat(2,1fr)}.tabs button{padding:9px 6px}
  .tile{padding:14px}.tile b{font-size:22px}
@@ -820,7 +829,7 @@ function route(){
     const ses=store.get("session",null);
     if(ses&&!S.session){S.session=ses;S.qi=ses.qi||0}
     if(S.session)setExam(S.session.exam||"agm");
-    S.view=S.session?"quiz":(S.last?"result":"start");
+    S.view=S.session?"quiz":(S.last?"result":"home");
   }
   render();
 }
@@ -830,9 +839,11 @@ function goAdmin(on){ADMIN=on;try{history.replaceState(null,"",on?"#admin":locat
 
 function render(){
   const top=$("#topRight");
-  top.innerHTML=S.view==="admin"?'<button class="btn out sm" data-act="toExam">응시 화면으로</button>':(S.view==="start"?'<button class="btn ghost sm" data-act="toAdmin">관리자</button>':(S.view==="quiz"?'<div class="tool"><button class="btn out sm" data-act="askQuit">홈으로</button><button class="btn sm" data-act="askSubmit">시험 종료</button></div>':""));
+  top.innerHTML=S.view==="admin"?'<button class="btn out sm" data-act="toExam">응시 화면으로</button>':(S.view==="home"?'<button class="btn ghost sm" data-act="toAdmin">관리자</button>':S.view==="start"||S.view==="edu"?'<button class="btn out sm" data-act="home">처음으로</button>':S.view==="eduRun"?(S.adminIn?'<button class="btn sm" data-act="askEduEnd">교육 종료</button>':'<button class="btn out sm" data-act="home">처음으로</button>'):(S.view==="quiz"?'<div class="tool"><button class="btn out sm" data-act="askQuit">홈으로</button><button class="btn sm" data-act="askSubmit">시험 종료</button></div>':""));
   const app=$("#app");
-  if(S.view==="start")app.innerHTML=vStart();
+  if(S.view==="home")app.innerHTML=vHome();
+  else if(S.view==="edu"||S.view==="eduRun")app.innerHTML=!S.adminIn?vLogin("교육은 관리자만 진행할 수 있습니다."):S.view==="edu"?vEdu():vEduRun();
+  else if(S.view==="start")app.innerHTML=vStart();
   else if(S.view==="quiz"){app.innerHTML=vQuiz();startTick()}
   else if(S.view==="result")app.innerHTML=vResult(S.last,true);
   else app.innerHTML=S.adminIn?vAdmin():vLogin();
@@ -849,6 +860,58 @@ function canStart(){
   if(store.get("retake",{})[rk(S.exam,S.dept,S.name)])return {ok:true,retake:true};
   const lastR=mine[mine.length-1];
   return {ok:false,why:`${S.name} 님은 ${EXAMS[S.exam].title} 시험에 이미 응시했습니다(${lastR.score}점). 재응시는 관리자가 허용한 경우에만 가능합니다.`};
+}
+/* ---------- 교육 세션: 교육 일시와 참석자를 기록하고 교육을 진행한다 ---------- */
+/* 교육 과정: 챕터 내용은 chapters 배열에 넣는다 (현재 준비 중) */
+const COURSES={agm:{title:"주주총회",desc:"상장회사 주주총회의 기본 내용과 상장회사 특례",chapters:[]}};
+const COURSE_IDS=["agm"];
+const E={course:"agm",at:"",sel:new Set(),text:""};
+function trainings(){return store.get("trainings",[])}
+function nowLocal(){const d=new Date();return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`}
+function activeTraining(){const id=store.get("eduActive",null);return id?trainings().find(t=>t.id===id&&!t.end)||null:null}
+const ROSTER_N=()=>Object.values(ROSTER).reduce((a,b)=>a+b.length,0);
+function attByDept(t){return Object.entries(ROSTER).map(([d,ns])=>({d,inn:ns.filter(n=>t.att.includes(d+"/"+n)),out:ns.filter(n=>!t.att.includes(d+"/"+n))}))}
+function vHome(){
+  return `<div class="wrap"><div class="card"><div class="card-h"><h1>무엇을 진행할까요?</h1><p class="desc">교육은 강사가 교육 일시와 참석자를 기록하고 진행합니다. 테스트는 직원이 각자 소속과 이름을 고르고 응시합니다.</p></div>
+  <div class="card-c"><div class="modes">
+    <button class="mode" data-act="pickMode" data-v="edu"><span class="badge">교육</span><b>교육 진행</b><span class="desc">교육 일시를 입력하고 참석자를 체크한 뒤 교육을 시작합니다.</span></button>
+    <button class="mode" data-act="pickMode" data-v="test"><span class="badge">테스트</span><b>테스트 응시</b><span class="desc">${EXAM_IDS.map(id=>esc(EXAMS[id].title)).join(", ")} 시험에 응시합니다.</span></button>
+  </div></div></div></div>`;
+}
+function vEdu(){
+  if(!E.at)E.at=nowLocal();
+  const c=COURSES[E.course],hist=trainings().slice().sort((a,b)=>b.at-a.at);
+  const depts=Object.entries(ROSTER).map(([d,ns])=>{const show=ns.filter(n=>!E.text||n.includes(E.text)),cnt=ns.filter(n=>E.sel.has(d+"/"+n)).length;
+    return `<div class="field"><div class="dh"><label><input type="checkbox" class="ck" data-ch="eDept" data-d="${esc(d)}" ${cnt===ns.length?"checked":""}><b>${esc(d)}</b> <span class="small">전체 선택</span></label><span class="small">${cnt} / ${ns.length}명</span></div>
+      <div class="att">${show.length?show.map(n=>`<label><input type="checkbox" class="ck" data-ch="eAtt" data-k="${esc(d+"/"+n)}" ${E.sel.has(d+"/"+n)?"checked":""}>${esc(n)}</label>`).join(""):'<span class="small">검색 결과가 없습니다.</span>'}</div></div>`}).join("");
+  return `<div class="wrap wide"><div class="card">
+  <div class="card-h"><div class="chips"><span class="badge">교육</span></div><h1>교육 세션 만들기</h1><p class="desc">교육 과정과 일시를 정하고 참석자를 체크한 뒤 교육을 시작하세요.</p></div>
+  <div class="card-c">
+    <div class="field"><span class="lb" id="lbCourse">교육 과정</span>
+      <div class="opts" role="radiogroup" aria-labelledby="lbCourse">${COURSE_IDS.map(id=>{const x=COURSES[id];return `<button class="opt" role="radio" aria-checked="${E.course===id}" data-act="eCourse" data-v="${id}"><span class="rd" aria-hidden="true"></span><span><b>${esc(x.title)}</b><br><span class="small">${esc(x.desc)} · ${x.chapters.length?x.chapters.length+"개 챕터":"교육 내용 준비 중"}</span></span></button>`}).join("")}</div></div>
+    <div class="field"><label class="lb" for="eAt">교육 일시</label><input class="inp" id="eAt" type="datetime-local" data-ch="eAt" value="${esc(E.at)}" style="max-width:260px"></div>
+    <div class="field"><div class="tool"><span class="lb" style="margin:0">참석자</span><span class="badge ${E.sel.size?"ok":"mut"}">${E.sel.size}명 선택 / 전체 ${ROSTER_N()}명</span><span class="sp"></span>
+      <input class="inp" id="eText" data-in="eText" placeholder="이름 검색" value="${esc(E.text)}" aria-label="이름 검색">
+      <button class="btn out sm" data-act="eAll">전체 선택</button><button class="btn out sm" data-act="eNone">전체 해제</button></div></div>
+    ${depts}
+  </div>
+  <div class="card-f"><button class="btn" data-act="eduStart" ${E.sel.size&&E.at?"":"disabled"}>교육 시작</button>${E.sel.size?"":'<span class="small">참석자를 한 명 이상 체크하세요.</span>'}</div></div>
+  <div class="card"><div class="card-h"><h2>교육 이력</h2><p class="desc">행을 누르면 참석자와 불참자를 봅니다. 이력은 이 브라우저에만 저장됩니다.</p></div>
+  <div class="card-c"><div class="tw"><table><thead><tr><th>교육 일시</th><th>교육 과정</th><th>참석</th><th>진행 시간</th><th>상태</th></tr></thead><tbody>
+  ${hist.length?hist.map(t=>`<tr class="click" data-act="eduDetail" data-id="${esc(t.id)}" tabindex="0"><td>${fmtDT(t.at)}</td><td><b>${esc((COURSES[t.course]||{title:t.course}).title)}</b></td><td>${t.att.length}명</td><td>${t.end?fmtDur(Math.round((t.end-t.start)/1000)):"-"}</td><td><span class="badge ${t.end?"mut":"ok"}">${t.end?"종료":"진행 중"}</span></td></tr>`).join(""):'<tr><td colspan="5" class="small">아직 진행한 교육이 없습니다.</td></tr>'}
+  </tbody></table></div></div></div></div>`;
+}
+function vEduRun(){
+  const t=activeTraining();if(!t){S.view="edu";return vEdu()}
+  const c=COURSES[t.course]||{title:t.course,chapters:[]};
+  return `<div class="wrap wide"><div class="card">
+  <div class="card-h"><div class="chips"><span class="badge ok">교육 진행 중</span><span class="badge">${esc(c.title)}</span><span class="badge mut">참석 ${t.att.length}명</span></div>
+    <h1>${esc(c.title)} 교육</h1><p class="desc">교육 일시 ${fmtDT(t.at)} · 시작 ${fmtDT(t.start)}</p></div>
+  <div class="card-c">
+    ${c.chapters.length?"":`<div class="alert"><b>교육 내용은 준비 중입니다</b><span>챕터 구성이 확정되면 이 화면에 챕터 목록과 교육 자료가 표시됩니다. 지금은 교육 일시와 참석자만 기록됩니다.</span></div>`}
+    <div class="tw"><table><thead><tr><th>소속</th><th>참석</th><th>참석자</th></tr></thead><tbody>${attByDept(t).map(x=>`<tr><td><b>${esc(x.d)}</b></td><td>${x.inn.length} / ${x.inn.length+x.out.length}명</td><td class="wrapc">${x.inn.length?x.inn.map(esc).join(", "):'<span class="small">없음</span>'}</td></tr>`).join("")}</tbody></table></div>
+  </div>
+  <div class="card-f"><button class="btn" data-act="askEduEnd">교육 종료</button></div></div></div>`;
 }
 function vStart(){
   const st=canStart();
@@ -1015,8 +1078,8 @@ function vResult(rec){
 }
 
 /* ---------- 관리자 ---------- */
-function vLogin(){
-  return `<div class="wrap" style="max-width:420px"><div class="card"><div class="card-h"><h1>관리자 로그인</h1><p class="desc">응시 결과는 관리자만 볼 수 있습니다.</p></div>
+function vLogin(msg){
+  return `<div class="wrap" style="max-width:420px"><div class="card"><div class="card-h"><h1>관리자 로그인</h1><p class="desc">${esc(msg||"응시 결과는 관리자만 볼 수 있습니다.")}</p></div>
   <div class="card-c"><div class="field"><label class="lb" for="pw">비밀번호</label><input class="inp" id="pw" type="password" autocomplete="off" data-enter="login"></div>
   <p class="small" id="pwErr" style="color:var(--bad)"></p></div>
   <div class="card-f"><button class="btn" data-act="login">로그인</button></div></div></div>`;
@@ -1261,8 +1324,11 @@ document.addEventListener("change",e=>{
   else if(k==="aRound"){S.aRound=+e.target.value;S.sort="";SEL.clear();render()}
   else if(k==="sample"){store.set("sample",e.target.checked);render()}
   else if(k==="fDept"){S.fDept=e.target.value;render()}
+  else if(k==="eAt"){E.at=e.target.value;const y=window.scrollY;render();window.scrollTo(0,y)}
+  else if(k==="eAtt"||k==="eDept"){if(k==="eAtt"){const key=e.target.dataset.k;if(e.target.checked)E.sel.add(key);else E.sel.delete(key)}else{const d=e.target.dataset.d;for(const n of ROSTER[d]){if(e.target.checked)E.sel.add(d+"/"+n);else E.sel.delete(d+"/"+n)}}const y=window.scrollY;render();window.scrollTo(0,y)}
 });
 document.addEventListener("input",e=>{
+  if(e.target.dataset.in==="eText"){E.text=e.target.value.trim();const pos=e.target.selectionStart,y=window.scrollY;render();window.scrollTo(0,y);const el=$("#eText");if(el){el.focus();try{el.setSelectionRange(pos,pos)}catch(_){}}}
   if(e.target.dataset.in==="fText"){S.fText=e.target.value.trim();const pos=e.target.selectionStart;render();const el=$("#fText");if(el){el.focus();try{el.setSelectionRange(pos,pos)}catch(_){}}}
 });
 document.addEventListener("keydown",e=>{
@@ -1308,14 +1374,29 @@ document.addEventListener("click",e=>{
     const miss=ses.order.map((id,i)=>answered(ses,id)?null:i+1).filter(Boolean);
     closeDlg();openDlg(`<h2>시험을 종료하고 제출할까요?</h2><p class="desc">${miss.length?`아직 답하지 않은 문항이 있습니다: ${miss.join(", ")}번. 미응답은 오답으로 채점됩니다.`:"모든 문항에 답했습니다."} 제출하면 바로 채점되고, 그 뒤에는 답을 고칠 수 없습니다.</p>
       <div class="dlg-f"><button class="btn out" data-act="dlgClose">계속 풀기</button><button class="btn" data-act="submit">제출</button></div>`)}
+  else if(a==="pickMode"){if(t.dataset.v==="test")S.view="start";else S.view=activeTraining()?"eduRun":"edu";render()}
+  else if(a==="eCourse"){E.course=t.dataset.v;const y=window.scrollY;render();window.scrollTo(0,y)}
+  else if(a==="eAll"||a==="eNone"){E.sel.clear();if(a==="eAll")for(const [d,ns] of Object.entries(ROSTER))for(const n of ns)E.sel.add(d+"/"+n);const y=window.scrollY;render();window.scrollTo(0,y)}
+  else if(a==="eduStart"){if(!E.sel.size||!E.at)return;const at=new Date(E.at).getTime();if(isNaN(at)){toast("교육 일시를 다시 입력하세요");return}
+    const rec={id:"e"+Date.now(),course:E.course,at,start:Date.now(),end:null,att:[...E.sel]};store.set("trainings",trainings().concat([rec]));store.set("eduActive",rec.id);E.sel.clear();E.at="";E.text="";S.view="eduRun";render();toast("교육을 시작했습니다")}
+  else if(a==="askEduEnd"){openDlg(`<h2>교육을 종료할까요?</h2><p class="desc">종료 시각이 기록되고 교육 이력에 남습니다.</p><div class="dlg-f"><button class="btn out" data-act="dlgClose">취소</button><button class="btn" data-act="eduEnd">교육 종료</button></div>`)}
+  else if(a==="eduEnd"){const id=store.get("eduActive",null);store.set("trainings",trainings().map(x=>x.id===id&&!x.end?Object.assign({},x,{end:Date.now()}):x));store.del("eduActive");closeDlg();S.view="edu";render();toast("교육을 종료했습니다")}
+  else if(a==="eduDetail"){const x=trainings().find(r=>r.id===t.dataset.id);if(!x)return;
+    openDlg(`<div class="chips"><span class="badge ${x.end?"mut":"ok"}">${x.end?"종료":"진행 중"}</span><span class="badge">${esc((COURSES[x.course]||{title:x.course}).title)}</span></div>
+      <h2>${fmtDT(x.at)} 교육 · 참석 ${x.att.length}명</h2><p class="desc">시작 ${fmtDT(x.start)}${x.end?" · 종료 "+fmtDT(x.end):""}</p>
+      <div class="tw"><table><thead><tr><th>소속</th><th>참석</th><th>참석자</th><th>불참자</th></tr></thead><tbody>${attByDept(x).map(g=>`<tr><td><b>${esc(g.d)}</b></td><td>${g.inn.length} / ${g.inn.length+g.out.length}명</td><td class="wrapc">${g.inn.length?g.inn.map(esc).join(", "):'<span class="small">없음</span>'}</td><td class="wrapc">${g.out.length?g.out.map(esc).join(", "):'<span class="small">없음</span>'}</td></tr>`).join("")}</tbody></table></div>
+      <div class="dlg-f"><button class="btn out" data-act="askEduDel" data-id="${esc(x.id)}">이 이력 삭제</button>${x.end?"":`<button class="btn out" data-act="eduResume" data-id="${esc(x.id)}">이어서 진행</button>`}<button class="btn" data-act="dlgClose">닫기</button></div>`,true)}
+  else if(a==="eduResume"){store.set("eduActive",t.dataset.id);closeDlg();S.view="eduRun";render()}
+  else if(a==="askEduDel"){const id=t.dataset.id;closeDlg();openDlg(`<h2>이 교육 이력을 삭제할까요?</h2><p class="desc">교육 일시와 참석자 기록이 지워지며 되돌릴 수 없습니다.</p><div class="dlg-f"><button class="btn out" data-act="dlgClose">취소</button><button class="btn" data-act="eduDel" data-id="${esc(id)}">삭제</button></div>`)}
+  else if(a==="eduDel"){const id=t.dataset.id;store.set("trainings",trainings().filter(x=>x.id!==id));if(store.get("eduActive",null)===id)store.del("eduActive");closeDlg();render();toast("교육 이력을 삭제했습니다")}
   else if(a==="toExam")goAdmin(false);
   else if(a==="toAdmin")goAdmin(true);
   else if(a==="askQuit"){openDlg(`<h2>응시를 그만두고 홈으로 나갈까요?</h2><p class="desc">지금까지 고른 답은 저장되지 않고 응시 기록도 남지 않습니다. 나중에 처음부터 다시 응시할 수 있습니다.</p><p class="desc">지금까지의 답으로 채점받으려면 시험 종료를 누르세요.</p>
       <div class="dlg-f"><button class="btn out" data-act="dlgClose">계속 풀기</button><button class="btn" data-act="quit">홈으로 나가기</button></div>`)}
-  else if(a==="quit"){closeDlg();clearInterval(tick);tick=null;store.del("session");S.session=null;S.last=null;S.dept="";S.name="";S.exam="";S.view="start";render()}
+  else if(a==="quit"){closeDlg();clearInterval(tick);tick=null;store.del("session");S.session=null;S.last=null;S.dept="";S.name="";S.exam="";S.view="home";render()}
   else if(a==="dlgClose")closeDlg();
   else if(a==="submit"){closeDlg();submit(false)}
-  else if(a==="home"){S.last=null;S.dept="";S.name="";S.exam="";S.view="start";render()}
+  else if(a==="home"){S.last=null;S.dept="";S.name="";S.exam="";S.view="home";render()}
   else if(a==="login")doLogin();
   else if(a==="tab"){S.tab=t.dataset.v;render()}
   else if(a==="orgBy"){S.orgBy=t.dataset.v;const y=window.scrollY;$("#app").innerHTML=vAdmin();window.scrollTo(0,y)}
