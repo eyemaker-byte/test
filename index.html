@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#09090b" media="(prefers-color-scheme: dark)">
 <meta name="format-detection" content="telephone=no">
 <title>전자주총 1차 테스트 데모</title>
-<meta name="claude:search" content="IR큐더스 전자주총 직원 교육용 1차 테스트 데모. 소속과 이름을 고른 뒤 주주총회 보통결의와 특별결의에 관한 34문항을 풀고 점수와 해설을 확인한다. 관리자 화면에서는 응시 현황, 응시 기록, 문항별 정답률을 본다. shadcn 스타일의 온라인 퀴즈, 시험, 평가 페이지.">
+<meta name="claude:search" content="IR큐더스 전자주총 직원 교육용 1차 테스트 데모. 소속과 이름을 고른 뒤 주주총회 기초 또는 전자주주총회 기초 시험을 선택해 풀고 점수와 해설을 확인한다. 관리자 화면에서는 응시 현황, 응시 기록, 문항별 정답률을 본다. shadcn 스타일의 온라인 퀴즈, 시험, 평가 페이지.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <style>
 /* 레이아웃: shadcn(zinc) 토큰, 가운데 한 줄(최대 720px) 카드형 응시 화면 + 넓은(최대 1080px) 관리자 표 화면 */
@@ -71,6 +71,7 @@ select.sel:disabled{opacity:.5}
 .opts{display:flex;flex-direction:column;gap:8px}
 .opt{display:flex;gap:12px;align-items:flex-start;border:1px solid var(--border);border-radius:var(--radius);padding:12px 14px;cursor:pointer;text-align:left;background:var(--bg);color:var(--fg);font:inherit;font-size:15px;width:100%}
 .opt:hover{background:var(--muted)}
+.opt:disabled{opacity:.5;cursor:not-allowed}.opt:disabled:hover{background:var(--bg)}
 .opt .rd{flex:none;width:16px;height:16px;border-radius:50%;border:1px solid var(--primary);margin-top:4px;display:grid;place-items:center}
 .opt[aria-checked="true"]{border-color:var(--primary);box-shadow:0 0 0 1px var(--primary)}
 .opt[aria-checked="true"] .rd::after{content:"";width:8px;height:8px;border-radius:50%;background:var(--primary)}
@@ -173,7 +174,7 @@ button,select,a{touch-action:manipulation;-webkit-tap-highlight-color:transparen
   <div id="topRight"></div>
 </div></header>
 <main id="app">
-  <div class="wrap"><div class="card"><div class="card-h"><h1>1차 테스트: 주주총회 기초</h1><p class="desc">화면을 불러오는 중입니다.</p></div><div class="card-c"></div></div></div>
+  <div class="wrap"><div class="card"><div class="card-h"><h1>1차 테스트</h1><p class="desc">화면을 불러오는 중입니다.</p></div><div class="card-c"></div></div></div>
 </main>
 <div id="layer"></div>
 <script>
@@ -226,7 +227,7 @@ const LAW={
  "354":["상법 제354조","상법/제354조","회사는 의결권을 행사할 주주를 정하기 위해 일정한 날(기준일)에 주주명부에 적힌 주주를 권리를 행사할 주주로 볼 수 있다. 기준일은 권리를 행사할 날에 앞선 3개월 이내의 날로 정해야 한다."],
  "376-1":["상법 제376조 제1항","상법/제376조","총회의 소집 절차나 결의 방법이 법령 또는 정관에 위반하거나 현저하게 불공정한 때, 또는 결의 내용이 정관에 위반한 때에는 주주·이사·감사가 결의일로부터 2개월 안에 결의취소의 소를 제기할 수 있다."]
 };
-const Q=[
+const Q_AGM=[
  {id:"q1",n:1,type:"ox",text:"이사 선임의 건은 보통결의 사항이다.",answer:"O",law:["382-1","368-1","385-1"],
   exp:"상법은 이사를 주주총회에서 선임한다고만 정하고 결의 요건을 따로 가중하지 않았다. 그래서 일반 원칙인 보통결의가 적용된다. 반대로 이사 해임은 조문에서 특별결의로 하도록 명시하고 있다. 선임은 보통결의, 해임은 특별결의로 기억하면 된다."},
  {id:"q2",n:2,type:"mc",text:"보통결의의 요건으로 옳은 것은?",answer:"a",law:["368-1"],options:[
@@ -373,8 +374,14 @@ const Q=[
    {id:"m15",t:"주식의 포괄적 교환·이전",a:"특별",law:"제360조의3, 제360조의16",why:"주식교환계약서와 주식이전계획서는 제434조의 결의로 승인한다"}],
   exp:"구분하는 원칙은 간단하다. 조문이 '제434조의 결의'를 요구하면 특별결의이고, 그런 가중 요건 없이 '주주총회의 결의'라고만 하면 보통결의다. 선임과 보수는 보통결의, 해임은 특별결의다. 정관 변경, 합병, 분할, 영업양도, 주식교환처럼 회사의 조직이나 근본 규칙을 바꾸는 의안은 특별결의다."}
 ];
-const QM=Object.fromEntries(Q.map(q=>[q.id,q]));
-const MX=QM.q15.items;
+/* 시험 목록: 새 시험은 여기에 문제 배열만 넣으면 된다 */
+const EXAMS={agm:{title:"주주총회 기초",minutes:35,q:Q_AGM},eagm:{title:"전자주주총회 기초",minutes:35,q:[]}};
+const EXAM_IDS=["agm","eagm"];
+let EXAM="agm",Q=Q_AGM,QM={},MXQ=null,MX=[],W_TOTAL=1;
+function setExam(id){EXAM=EXAMS[id]?id:"agm";Q=EXAMS[EXAM].q;QM=Object.fromEntries(Q.map(q=>[q.id,q]));MXQ=Q.find(q=>q.type==="matrix")||null;MX=MXQ?MXQ.items:[];W_TOTAL=Q.reduce((t,q)=>t+(q.type==="matrix"?q.items.length*.5:1),0)||1}
+setExam("agm");
+const exOf=r=>r.exam||"agm";
+const rk=(exam,dept,name)=>(exam==="agm"?"":exam+"/")+dept+"/"+name;
 
 /* ---------- 도구 ---------- */
 const $=s=>document.querySelector(s);
@@ -394,7 +401,6 @@ function toast(msg){const l=$("#layer");const t=document.createElement("div");t.
 /* ---------- 채점 ---------- */
 /* 점수 = 맞힌 가중치 / 전체 가중치 x 100. 일반 문항 1, 의안 분류는 의안 하나당 0.5 */
 function isOk(q,a){if(q.type==="multi")return Array.isArray(a)&&a.length===q.answer.length&&q.answer.every(x=>a.includes(x));return a===q.answer}
-const W_TOTAL=Q.reduce((t,q)=>t+(q.type==="matrix"?q.items.length*.5:1),0);
 function grade(answers,matrix){
   const per={};let score=0;
   for(const q of Q){
@@ -413,7 +419,7 @@ function grade(answers,matrix){
 /* ---------- 기록 ---------- */
 function realRecords(){return store.get("records",[])}
 function sampleRecords(){
-  const r=rng(20261214),out=[];let k=0;
+  const cur=EXAM;setExam("agm");const r=rng(20261214),out=[];let k=0;
   const days=[8,9,10,11];
   for(const [dept,names] of Object.entries(ROSTER)){
     names.forEach((name,i)=>{
@@ -428,10 +434,10 @@ function sampleRecords(){
       }
       const start=new Date(2026,11,days[k%4],9+Math.floor(r()*8),Math.floor(r()*60)).getTime();
       const dur=420+Math.floor(r()*700);const g=grade(answers,matrix);
-      out.push({id:"s"+k,sample:true,round:CFG.round,dept,name,attempt:1,start,end:start+dur*1000,dur,answers,matrix,score:g.score,pass:g.pass});
+      out.push({id:"s"+k,sample:true,exam:"agm",round:CFG.round,dept,name,attempt:1,start,end:start+dur*1000,dur,answers,matrix,score:g.score,pass:g.pass});
     });
   }
-  return out;
+  setExam(cur);return out;
 }
 let SAMPLE=null;
 function allRecords(){const real=realRecords();if(!store.get("sample",true))return real;SAMPLE=SAMPLE||sampleRecords();const hid=store.get("hiddenSamples",[]);return real.concat(SAMPLE.filter(r=>!hid.includes(r.id)))}
@@ -443,12 +449,12 @@ function deleteRecords(ids){
   const sm=ids.filter(id=>!gone.some(r=>r.id===id));
   if(sm.length)store.set("hiddenSamples",store.get("hiddenSamples",[]).concat(sm));
   const rt=store.get("retake",{});
-  for(const r of gone){const k=r.dept+"/"+r.name;if(keep.some(x=>x.dept===r.dept&&x.name===r.name))rt[k]=true;else delete rt[k]}
+  for(const r of gone){const k=rk(exOf(r),r.dept,r.name);if(keep.some(x=>x.dept===r.dept&&x.name===r.name&&exOf(x)===exOf(r)))rt[k]=true;else delete rt[k]}
   store.set("retake",rt);
 }
 const SEL=new Set();
 /* ---------- 상태 ---------- */
-let S={view:"start",dept:"",name:"",session:null,qi:0,last:null,adminIn:false,tab:"status",fDept:"",fText:""};
+let S={view:"start",dept:"",name:"",exam:"",aExam:"agm",session:null,qi:0,last:null,adminIn:false,tab:"status",fDept:"",fText:""};
 let tick=null;
 
 function route(){
@@ -457,6 +463,7 @@ function route(){
   else{
     const ses=store.get("session",null);
     if(ses&&!S.session){S.session=ses;S.qi=ses.qi||0}
+    if(S.session)setExam(S.session.exam||"agm");
     S.view=S.session?"quiz":(S.last?"result":"start");
   }
   render();
@@ -477,29 +484,24 @@ function render(){
 }
 
 /* ---------- 시작 화면 ---------- */
-function myRecords(dept,name){return realRecords().filter(r=>r.dept===dept&&r.name===name)}
+function myRecords(dept,name,exam){return realRecords().filter(r=>r.dept===dept&&r.name===name&&exOf(r)===exam)}
 function canStart(){
-  if(!S.dept||!S.name)return {ok:false,why:""};
-  const mine=myRecords(S.dept,S.name);
+  if(!S.dept||!S.name||!S.exam)return {ok:false,why:""};
+  if(!EXAMS[S.exam].q.length)return {ok:false,why:""};
+  const mine=myRecords(S.dept,S.name,S.exam);
   if(!mine.length)return {ok:true};
-  const retake=store.get("retake",{})[S.dept+"/"+S.name];
-  if(retake)return {ok:true,retake:true};
+  if(store.get("retake",{})[rk(S.exam,S.dept,S.name)])return {ok:true,retake:true};
   const lastR=mine[mine.length-1];
-  return {ok:false,why:`${S.name} 님은 이미 응시했습니다(${lastR.score}점). 재응시는 관리자가 허용한 경우에만 가능합니다.`};
+  return {ok:false,why:`${S.name} 님은 ${EXAMS[S.exam].title} 시험에 이미 응시했습니다(${lastR.score}점). 재응시는 관리자가 허용한 경우에만 가능합니다.`};
 }
 function vStart(){
   const st=canStart();
   const names=S.dept?ROSTER[S.dept]:[];
+  const ex=S.exam?EXAMS[S.exam]:null;
   return `<div class="wrap"><div class="card">
   <div class="card-h"><div class="chips"><span class="badge">${esc(CFG.round)} 테스트</span></div>
-    <h1>주주총회 기초</h1></div>
+    <h1>응시자 정보와 시험 선택</h1><p class="desc">소속과 이름을 고른 뒤 응시할 시험을 선택하세요. 두 시험은 따로 응시합니다.</p></div>
   <div class="card-c">
-    <div class="info">
-      <div><span>문항 수</span><b>${Q.length}문항</b></div>
-      <div><span>제한 시간</span><b>${CFG.minutes}분</b></div>
-      <div><span>만점</span><b>100점</b></div>
-      <div><span>합격 기준</span><b>${CFG.pass}점 이상</b></div>
-    </div>
     <div class="field"><label class="lb" for="selDept">소속</label>
       <select class="sel" id="selDept" data-ch="dept"><option value="">소속을 선택하세요</option>
       ${Object.keys(ROSTER).map(d=>`<option ${d===S.dept?"selected":""}>${esc(d)}</option>`).join("")}</select></div>
@@ -507,10 +509,20 @@ function vStart(){
       <select class="sel" id="selName" data-ch="name" ${S.dept?"":"disabled"}><option value="">${S.dept?"이름을 선택하세요":"소속을 먼저 선택하세요"}</option>
       ${names.map(n=>`<option ${n===S.name?"selected":""}>${esc(n)}</option>`).join("")}</select>
       <p class="small" style="margin-top:6px">지금 보이는 이름은 샘플 명단입니다. 실제 직원 명단을 받으면 교체합니다.</p></div>
+    <div class="field"><span class="lb" id="lbExam">시험 선택</span>
+      <div class="opts" role="radiogroup" aria-labelledby="lbExam">${EXAM_IDS.map(id=>{const e=EXAMS[id],ready=e.q.length>0;
+        return `<button class="opt" role="radio" aria-checked="${S.exam===id}" data-act="pickExam" data-v="${id}" ${!S.name||!ready?"disabled":""}><span class="rd" aria-hidden="true"></span><span><b>${esc(e.title)}</b><br><span class="small">${ready?`${e.q.length}문항 · 제한 시간 ${e.minutes}분`:"문제 준비 중"}</span></span></button>`}).join("")}</div>
+      ${S.name?"":'<p class="small" style="margin-top:6px">소속과 이름을 먼저 선택하세요.</p>'}</div>
+    <div class="info">
+      <div><span>문항 수</span><b>${ex?ex.q.length+"문항":"-"}</b></div>
+      <div><span>제한 시간</span><b>${ex?ex.minutes+"분":"-"}</b></div>
+      <div><span>만점</span><b>100점</b></div>
+      <div><span>합격 기준</span><b>${CFG.pass}점 이상</b></div>
+    </div>
     ${st.why?`<div class="alert bad"><b>응시할 수 없습니다</b><span>${esc(st.why)}</span></div>`:""}
     ${st.retake?`<div class="alert"><b>재응시가 허용되었습니다</b><span>이번 응시는 2회차 이상으로 기록됩니다.</span></div>`:""}
     <div class="alert"><b>응시 안내</b>
-      <span>시작을 누르면 시간이 흐르기 시작하고, ${CFG.minutes}분이 지나면 그때까지의 답으로 자동 제출됩니다.</span>
+      <span>시작을 누르면 시간이 흐르기 시작하고, 제한 시간이 지나면 그때까지의 답으로 자동 제출됩니다.</span>
       <span>이전 문항으로 돌아가 답을 고칠 수 있으며, 제출하면 점수와 해설을 바로 확인합니다.</span></div>
   </div>
   <div class="card-f"><button class="btn" data-act="start" ${st.ok?"":"disabled"}>테스트 시작</button></div>
@@ -519,12 +531,13 @@ function vStart(){
 
 /* ---------- 문제 풀이 ---------- */
 function newSession(){
-  const order=shuffle(Q.filter(q=>q.type!=="matrix").map(q=>q.id)).concat(["q15"]);
+  setExam(S.exam);
+  const order=shuffle(Q.filter(q=>q.type!=="matrix").map(q=>q.id)).concat(MXQ?[MXQ.id]:[]);
   const opt={};for(const q of Q)if(q.type==="mc")opt[q.id]=shuffle(q.options.map(o=>o.id));
   const now=Date.now();
-  return {dept:S.dept,name:S.name,start:now,endAt:now+CFG.minutes*60000,order,opt,mOrder:shuffle(MX.map(m=>m.id)),answers:{},matrix:{},qi:0};
+  return {exam:EXAM,dept:S.dept,name:S.name,start:now,endAt:now+EXAMS[EXAM].minutes*60000,order,opt,mOrder:shuffle(MX.map(m=>m.id)),answers:{},matrix:{},qi:0};
 }
-function answered(ses,qid){const a=ses.answers[qid];return qid==="q15"?MX.every(m=>ses.matrix[m.id]):(Array.isArray(a)?a.length>0:a!=null)}
+function answered(ses,qid){const a=ses.answers[qid];return QM[qid].type==="matrix"?MX.every(m=>ses.matrix[m.id]):(Array.isArray(a)?a.length>0:a!=null)}
 function saveSes(){S.session.qi=S.qi;store.set("session",S.session)}
 function vQuiz(){
   const ses=S.session,qid=ses.order[S.qi],q=QM[qid],n=ses.order.length;
@@ -541,13 +554,13 @@ function vQuiz(){
       return `<button class="opt" role="radio" aria-checked="${ses.answers[qid]===oid}" data-act="pick" data-v="${oid}"><span class="rd" aria-hidden="true"></span><span>${esc(o.t)}</span></button>`}).join("")}</div>`;
   }else{
     const cnt=MX.filter(m=>ses.matrix[m.id]).length;
-    body=`<p class="small">의안마다 하나씩 고릅니다. ${cnt} / 15 선택됨</p><div>${ses.mOrder.map(mid=>{const m=MX.find(x=>x.id===mid);
+    body=`<p class="small">의안마다 하나씩 고릅니다. ${cnt} / ${MX.length} 선택됨</p><div>${ses.mOrder.map(mid=>{const m=MX.find(x=>x.id===mid);
       return `<div class="mrow"><span class="nm">${esc(m.t)}</span><span class="seg" role="group" aria-label="${esc(m.t)}">
         ${["보통","특별"].map(v=>`<button aria-pressed="${ses.matrix[mid]===v}" data-act="mpick" data-m="${mid}" data-v="${v}">${v}결의</button>`).join("")}</span></div>`}).join("")}</div>`;
   }
   const isLast=S.qi===n-1;
   return `<div class="wrap">
-  <div class="qtop"><div class="qbar"><span>${esc(ses.dept)} · ${esc(ses.name)}</span><span class="sp"></span><span>답한 문항 ${done} / ${n}</span><span class="timer" id="timer">--:--</span></div>
+  <div class="qtop"><div class="qbar"><span>${esc(EXAMS[EXAM].title)} · ${esc(ses.dept)} · ${esc(ses.name)}</span><span class="sp"></span><span>답한 문항 ${done} / ${n}</span><span class="timer" id="timer">--:--</span></div>
   <div class="prog" aria-hidden="true"><i style="width:${Math.round((S.qi+1)/n*100)}%"></i></div></div>
   <div class="card">
     <div class="card-h"><div class="chips"><span class="badge">문항 ${S.qi+1} / ${n}</span>${q.type==="ox"?'<span class="badge mut">O/X</span>':""}${q.type==="multi"?'<span class="badge mut">복수 선택</span>':""}</div></div>
@@ -565,12 +578,12 @@ function startTick(){
   clearInterval(tick);f();if(S.session)tick=setInterval(f,1000);
 }
 function submit(auto){
-  const ses=S.session;if(!ses)return;
+  const ses=S.session;if(!ses)return;setExam(ses.exam||"agm");
   const end=Math.min(Date.now(),ses.endAt),g=grade(ses.answers,ses.matrix);
   const recs=realRecords();
-  const rec={id:"r"+Date.now(),round:CFG.round,dept:ses.dept,name:ses.name,attempt:myRecords(ses.dept,ses.name).length+1,start:ses.start,end,dur:Math.round((end-ses.start)/1000),answers:ses.answers,matrix:ses.matrix,score:g.score,pass:g.pass,auto:!!auto};
+  const rec={id:"r"+Date.now(),round:CFG.round,exam:EXAM,dept:ses.dept,name:ses.name,attempt:myRecords(ses.dept,ses.name,EXAM).length+1,start:ses.start,end,dur:Math.round((end-ses.start)/1000),answers:ses.answers,matrix:ses.matrix,score:g.score,pass:g.pass,auto:!!auto};
   recs.push(rec);store.set("records",recs);
-  const rt=store.get("retake",{});delete rt[ses.dept+"/"+ses.name];store.set("retake",rt);
+  const rt=store.get("retake",{});delete rt[rk(EXAM,ses.dept,ses.name)];store.set("retake",rt);
   store.del("session");S.session=null;S.last=rec;S.view="result";clearInterval(tick);tick=null;render();
   if(auto)toast("제한 시간이 끝나 자동 제출되었습니다");
 }
@@ -583,11 +596,12 @@ function lawHTML(q){
 }
 function expHTML(q){return `${lawHTML(q)}<div class="exp"><span class="lawt">풀이</span><p>${esc(q.exp)}</p></div>`}
 function reviewHTML(rec){
+  setExam(exOf(rec));
   const g=grade(rec.answers,rec.matrix);
   return Q.map(q=>{
     const p=g.per[q.id];
     if(q.type==="matrix"){
-      return `<div class="rev"><div class="rev-h"><span class="badge ${p.pts===15?"ok":(p.pts>=12?"mut":"bad")}">${p.pts} / 15 정답</span><p>${q.n}. ${esc(q.text)}</p></div>
+      return `<div class="rev"><div class="rev-h"><span class="badge ${p.pts===p.max?"ok":(p.pts>=p.max*.8?"mut":"bad")}">${p.pts} / ${p.max} 정답</span><p>${q.n}. ${esc(q.text)}</p></div>
         <div class="tw"><table><thead><tr><th>의안</th><th>선택한 답</th><th>정답</th><th></th><th>근거 조문과 이유</th></tr></thead><tbody>
         ${q.items.map(it=>`<tr><td>${esc(it.t)}</td><td>${esc(rec.matrix[it.id]||"미응답")}</td><td>${it.a}</td><td><span class="badge ${p.items[it.id]?"ok":"bad"}">${p.items[it.id]?"정답":"오답"}</span></td><td class="wrapc small"><b>상법 ${esc(it.law)}</b><br>${esc(it.why)}</td></tr>`).join("")}
         </tbody></table></div>${expHTML(q)}</div>`;
@@ -598,9 +612,10 @@ function reviewHTML(rec){
   }).join("");
 }
 function vResult(rec){
+  setExam(exOf(rec));
   const wrong=Q.filter(q=>!grade(rec.answers,rec.matrix).per[q.id].correct).length;
   return `<div class="wrap"><div class="card">
-    <div class="card-h"><div class="chips"><span class="badge ${rec.pass?"ok":"bad"}">${rec.pass?"합격":"불합격"}</span><span class="badge mut">${rec.attempt}회차</span></div>
+    <div class="card-h"><div class="chips"><span class="badge ${rec.pass?"ok":"bad"}">${rec.pass?"합격":"불합격"}</span><span class="badge mut">${rec.attempt}회차</span><span class="badge">${esc(EXAMS[EXAM].title)}</span></div>
       <h1>${esc(rec.name)} 님의 결과</h1><p class="desc">${esc(rec.dept)} · 제출 ${fmtDT(rec.end)} · 소요 시간 ${fmtDur(rec.dur)}</p></div>
     <div class="card-c"><div class="score"><b>${rec.score}</b><span class="desc">/ 100점 · 합격 기준 ${CFG.pass}점</span></div>
       <p class="desc">${wrong?`만점이 아닌 문항이 ${wrong}개 있습니다. 아래 해설을 확인하세요.`:"모든 문항을 맞혔습니다."} 결과는 관리자에게 전달되었습니다.</p></div>
@@ -618,11 +633,13 @@ function vLogin(){
 }
 function latestByPerson(recs){const m={};for(const r of recs){const k=r.dept+"/"+r.name;if(!m[k]||r.end>m[k].end)m[k]=r}return m}
 function vAdmin(){
-  const recs=allRecords(),useSample=store.get("sample",true);
+  setExam(S.aExam);
+  const recs=allRecords().filter(r=>exOf(r)===S.aExam),useSample=store.get("sample",true);
   const tabs=[["status","응시 현황"],["records","응시 기록"],["items","문항 분석"]];
   let body=S.tab==="status"?aStatus(recs):S.tab==="records"?aRecords(recs):aItems(recs);
   return `<div class="wrap wide">
   <div class="tool"><div><h1 style="font-size:22px;font-weight:600">관리자: ${esc(CFG.round)} 테스트 결과</h1>
+    <div class="tool" style="margin:6px 0"><select class="sel" id="aExam" data-ch="aExam" aria-label="시험 선택">${EXAM_IDS.map(id=>`<option value="${id}" ${id===S.aExam?"selected":""}>${esc(EXAMS[id].title)}</option>`).join("")}</select></div>
     <p class="desc">데모에서는 이 브라우저에서 응시한 기록과 샘플 기록만 보입니다.</p></div><span class="sp"></span>
     <label class="sw"><input type="checkbox" id="swSample" data-ch="sample" ${useSample?"checked":""}>샘플 기록 포함</label>
     <button class="btn out sm" data-act="dlCsv">엑셀용 CSV 내려받기</button>
@@ -661,10 +678,11 @@ function aRecords(recs){
     <button class="btn out sm" data-act="askDelSel" ${SEL.size?"":"disabled"}>선택한 기록 삭제${SEL.size?` (${SEL.size})`:""}</button></div>
   <div class="tw"><table><thead><tr><th><span class="small">선택</span></th><th>소속</th><th>이름</th><th>회차</th><th>시작</th><th>제출</th><th>소요 시간</th><th>점수</th><th>결과</th><th></th></tr></thead><tbody>
   ${list.length?list.map(r=>`<tr class="click" data-act="detail" data-id="${esc(r.id)}" tabindex="0"><td data-act="sel" data-id="${esc(r.id)}" style="cursor:default"><input type="checkbox" class="ck" aria-label="${esc(r.name)} 기록 선택" ${SEL.has(r.id)?"checked":""}></td><td>${esc(r.dept)}</td><td><b>${esc(r.name)}</b></td><td>${r.attempt}회차</td><td>${fmtDT(r.start)}</td><td>${fmtDT(r.end)}</td><td>${fmtDur(r.dur)}</td><td><b>${r.score}</b></td>
-    <td><span class="badge ${r.pass?"ok":"bad"}">${r.pass?"합격":"불합격"}</span></td><td>${r.sample?'<span class="badge mut">샘플</span>':""}${r.auto?'<span class="badge mut">시간 종료</span>':""}${rt[r.dept+"/"+r.name]?'<span class="badge">재응시 허용됨</span>':""}</td></tr>`).join(""):'<tr><td colspan="10" class="small">조건에 맞는 기록이 없습니다.</td></tr>'}
+    <td><span class="badge ${r.pass?"ok":"bad"}">${r.pass?"합격":"불합격"}</span></td><td>${r.sample?'<span class="badge mut">샘플</span>':""}${r.auto?'<span class="badge mut">시간 종료</span>':""}${rt[rk(exOf(r),r.dept,r.name)]?'<span class="badge">재응시 허용됨</span>':""}</td></tr>`).join(""):'<tr><td colspan="10" class="small">조건에 맞는 기록이 없습니다.</td></tr>'}
   </tbody></table></div></div></div>`;
 }
 function aItems(recs){
+  if(!Q.length)return `<div class="card"><div class="card-c"><p class="desc">이 시험은 아직 문제가 등록되지 않았습니다.</p></div></div>`;
   if(!recs.length)return `<div class="card"><div class="card-c"><p class="desc">아직 응시 기록이 없습니다.</p></div></div>`;
   const N=recs.length;
   const rows=Q.filter(q=>q.type!=="matrix").map(q=>{
@@ -675,14 +693,15 @@ function aItems(recs){
       <td class="wrapc small">${top?esc(optText(q,top[0]==="_"?null:top[0]))+` (${top[1]}명)`:"없음"}</td></tr>`}).join("");
   const mrows=MX.map(m=>{const ok=recs.filter(r=>r.matrix[m.id]===m.a).length,rate=Math.round(ok/N*100);
     return `<tr><td>${esc(m.t)}</td><td>${m.a}결의</td><td><div class="bar"><i class="${rate<60?"lowr":""}" style="width:${rate}%"></i></div></td><td><b>${rate}%</b></td></tr>`}).join("");
-  return `<div class="card"><div class="card-h"><h2>문항별 정답률 (1~${Q.length-1}번)</h2><p class="desc">응시 기록 ${N}건 기준. 정답률 60% 미만은 붉게 표시합니다.</p></div>
+  return `<div class="card"><div class="card-h"><h2>문항별 정답률 (1~${Q.filter(q=>q.type!=="matrix").length}번)</h2><p class="desc">응시 기록 ${N}건 기준. 정답률 60% 미만은 붉게 표시합니다.</p></div>
     <div class="card-c"><div class="tw"><table><thead><tr><th>번호</th><th>문항</th><th>정답률</th><th></th><th>가장 많이 고른 오답</th></tr></thead><tbody>${rows}</tbody></table></div></div></div>
-  <div class="card"><div class="card-h"><h2>의안별 정답률 (${QM.q15.n}번)</h2><p class="desc">어떤 의안의 결의 종류를 많이 헷갈리는지 보여 줍니다.</p></div>
-    <div class="card-c"><div class="tw"><table><thead><tr><th>의안</th><th>정답</th><th>정답률</th><th></th></tr></thead><tbody>${mrows}</tbody></table></div></div></div>`;
+  ${MXQ?`<div class="card"><div class="card-h"><h2>의안별 정답률 (${MXQ.n}번)</h2><p class="desc">어떤 의안의 결의 종류를 많이 헷갈리는지 보여 줍니다.</p></div>
+    <div class="card-c"><div class="tw"><table><thead><tr><th>의안</th><th>정답</th><th>정답률</th><th></th></tr></thead><tbody>${mrows}</tbody></table></div></div></div>`:""}`;
 }
 function csv(){
-  const head=["소속","이름","회차","시작","제출","소요(초)","점수","결과"].concat(Q.filter(q=>q.type!=="matrix").map(q=>q.n+"번"),MX.map(m=>QM.q15.n+"번-"+m.t),["샘플"]);
-  const lines=allRecords().map(r=>[r.dept,r.name,r.attempt,fmtDT(r.start),fmtDT(r.end),r.dur,r.score,r.pass?"합격":"불합격"]
+  setExam(S.aExam);
+  const head=["소속","이름","회차","시작","제출","소요(초)","점수","결과"].concat(Q.filter(q=>q.type!=="matrix").map(q=>q.n+"번"),MX.map(m=>MXQ.n+"번-"+m.t),["샘플"]);
+  const lines=allRecords().filter(r=>exOf(r)===EXAM).map(r=>[r.dept,r.name,r.attempt,fmtDT(r.start),fmtDT(r.end),r.dur,r.score,r.pass?"합격":"불합격"]
     .concat(Q.filter(q=>q.type!=="matrix").map(q=>isOk(q,r.answers[q.id])?"O":"X"),MX.map(m=>r.matrix[m.id]===m.a?"O":"X"),[r.sample?"Y":""]));
   return [head].concat(lines).map(row=>row.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(",")).join("\n");
 }
@@ -694,8 +713,9 @@ function closeDlg(){document.querySelectorAll(".ov").forEach(o=>o.remove())}
 /* ---------- 이벤트 ---------- */
 document.addEventListener("change",e=>{
   const k=e.target.dataset.ch;if(!k)return;
-  if(k==="dept"){S.dept=e.target.value;S.name="";render()}
-  else if(k==="name"){S.name=e.target.value;render()}
+  if(k==="dept"){S.dept=e.target.value;S.name="";S.exam="";render()}
+  else if(k==="name"){S.name=e.target.value;S.exam="";render()}
+  else if(k==="aExam"){S.aExam=e.target.value;SEL.clear();render()}
   else if(k==="sample"){store.set("sample",e.target.checked);render()}
   else if(k==="fDept"){S.fDept=e.target.value;render()}
 });
@@ -712,6 +732,7 @@ document.addEventListener("click",e=>{
   const t=e.target.closest("[data-act]");if(!t)return;
   const a=t.dataset.act,ses=S.session;
   if(a==="ovClose"){if(e.target===t)closeDlg();return}
+  if(a==="pickExam"){if(t.disabled)return;S.exam=t.dataset.v;const y=window.scrollY;render();window.scrollTo(0,y);return}
   if(a==="start"){if(!canStart().ok)return;S.session=newSession();S.qi=0;S.last=null;saveSes();S.view="quiz";render()}
   else if(a==="pick"){ses.answers[ses.order[S.qi]]=t.dataset.v;saveSes();const y=window.scrollY;$("#app").innerHTML=vQuiz();startTick();window.scrollTo(0,y)}
   else if(a==="mtoggle"){const id=ses.order[S.qi],cur=(ses.answers[id]||[]).slice(),i=cur.indexOf(t.dataset.v);if(i<0)cur.push(t.dataset.v);else cur.splice(i,1);ses.answers[id]=cur;saveSes();const y=window.scrollY;$("#app").innerHTML=vQuiz();startTick();window.scrollTo(0,y)}
@@ -727,7 +748,7 @@ document.addEventListener("click",e=>{
   else if(a==="toAdmin")goAdmin(true);
   else if(a==="dlgClose")closeDlg();
   else if(a==="submit"){closeDlg();submit(false)}
-  else if(a==="home"){S.last=null;S.dept="";S.name="";S.view="start";render()}
+  else if(a==="home"){S.last=null;S.dept="";S.name="";S.exam="";S.view="start";render()}
   else if(a==="login")doLogin();
   else if(a==="tab"){S.tab=t.dataset.v;render()}
   else if(a==="sel"){const id=t.dataset.id;if(e.target.tagName!=="INPUT"){if(SEL.has(id))SEL.delete(id);else SEL.add(id)}else{if(e.target.checked)SEL.add(id);else SEL.delete(id)}const y=window.scrollY;$("#app").innerHTML=vAdmin();window.scrollTo(0,y)}
@@ -738,7 +759,7 @@ document.addEventListener("click",e=>{
   else if(a==="doDel"){const ids=t.dataset.ids.split(",");deleteRecords(ids);ids.forEach(i=>SEL.delete(i));closeDlg();render();toast(`응시 기록 ${ids.length}건을 삭제했습니다`)}
   else if(a==="detail"){
     const r=allRecords().find(x=>x.id===t.dataset.id);if(!r)return;
-    const key=r.dept+"/"+r.name,rt=store.get("retake",{});
+    const key=rk(exOf(r),r.dept,r.name),rt=store.get("retake",{});
     openDlg(`<div class="chips"><span class="badge ${r.pass?"ok":"bad"}">${r.pass?"합격":"불합격"}</span><span class="badge mut">${r.attempt}회차</span>${r.sample?'<span class="badge mut">샘플</span>':""}</div>
       <h2>${esc(r.name)} · ${esc(r.dept)} · ${r.score}점</h2><p class="desc">시작 ${fmtDT(r.start)} · 제출 ${fmtDT(r.end)} · 소요 ${fmtDur(r.dur)}</p>
       ${reviewHTML(r)}
