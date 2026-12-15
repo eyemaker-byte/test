@@ -69,6 +69,10 @@ select.sel:disabled{opacity:.5}
 .timer.low{color:var(--bad)}
 .qtext{font-size:18px;font-weight:600;line-height:1.5;white-space:pre-line}
 .rev-h p,td.wrapc{white-space:pre-line}
+.rev dd{white-space:pre-wrap}
+.frac{border:1px solid var(--border);border-radius:var(--radius);padding:14px;display:flex;flex-direction:column;gap:10px}
+.frac-b{display:flex;align-items:center;gap:14px}.frac-l{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px}
+.frac-bar{height:2px;background:var(--fg);border-radius:2px}.frac-c{font-size:20px;font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
 .guide{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;font-size:14px;line-height:1.6}
 .opts{display:flex;flex-direction:column;gap:8px}
 .opt{display:flex;gap:12px;align-items:flex-start;border:1px solid var(--border);border-radius:var(--radius);padding:12px 14px;cursor:pointer;text-align:left;background:var(--bg);color:var(--fg);font:inherit;font-size:15px;width:100%}
@@ -300,12 +304,12 @@ const Q_AGM=[
    {id:"c",t:"출석 의결권의 2/3 이상 + 발행주식총수의 1/3 이상"},
    {id:"d",t:"발행주식총수의 2/3 이상"}],
   exp:"특별결의도 두 요건을 동시에 충족해야 한다. 찬성이 출석한 주주 의결권의 3분의 2 이상이고, 발행주식총수의 3분의 1 이상이어야 한다. 조문은 정관 변경에 관한 것이지만, 이사 해임, 합병, 분할, 영업양도 등 다른 조문이 '제434조의 결의'를 요구하는 경우에도 같은 요건이 적용된다."},
- {id:"q4",n:4,type:"mc",text:"보통결의의 \"발행주식총수의 1/4 이상\" 요건에서 분자에 해당하는 것은?",answer:"b",law:["368-1"],options:[
-   {id:"a",t:"총회에 출석한 주식 수"},
-   {id:"b",t:"해당 의안에 찬성한 의결권 수"},
-   {id:"c",t:"전자투표에 참여한 주식 수"},
-   {id:"d",t:"최대주주가 보유한 주식 수"}],
-  exp:"조문의 두 요건은 모두 '찬성한 수'에 대한 요건이다. 분자는 둘 다 찬성한 의결권 수이고 분모만 다르다. 첫째 요건의 분모는 출석한 의결권 수, 둘째 요건의 분모는 발행주식총수다. 출석 주식이 발행주식총수의 1/4을 넘어도 찬성 주식이 1/4에 못 미치면 부결된다."},
+ {id:"q4",n:4,type:"select",text:"보통결의의 두 요건은 각각 분수로 나타낼 수 있다. 요건마다 분자와 분모에 해당하는 것을 고르시오.",law:["368-1","371-1"],
+  options:[{id:"yes",t:"해당 의안에 찬성한 의결권 수"},{id:"att",t:"출석한 주주의 의결권 수"},{id:"tot",t:"발행주식총수 (의결권 없는 주식 제외)"},{id:"no",t:"해당 의안에 반대한 의결권 수"},{id:"ppl",t:"총회에 출석한 주주의 인원 수"}],
+  groups:[{title:"요건 1. 출석한 주주의 의결권의 과반수",cmp:"> 1/2",parts:[{id:"n1",label:"분자"},{id:"d1",label:"분모"}]},
+          {title:"요건 2. 발행주식총수의 4분의 1 이상",cmp:"≥ 1/4",parts:[{id:"n2",label:"분자"},{id:"d2",label:"분모"}]}],
+  answer:{n1:"yes",d1:"att",n2:"yes",d2:"tot"},
+  exp:"조문의 두 요건은 모두 '찬성한 수'에 대한 요건이므로 분자는 둘 다 찬성한 의결권 수다. 분모만 다르다. 요건 1의 분모는 출석한 주주의 의결권 수이고, 요건 2의 분모는 발행주식총수다. 발행주식총수에는 의결권 없는 주식을 넣지 않는다. 출석 주식이 발행주식총수의 1/4을 넘어도 찬성 주식이 1/4에 못 미치면 부결된다는 점이 가장 자주 틀리는 부분이다."},
  {id:"q5",n:5,type:"mc",text:"결의요건을 계산할 때 분모가 되는 \"발행주식총수\"에 대한 설명으로 옳은 것은?",answer:"b",law:["371-1"],options:[
    {id:"a",t:"등기부상 발행주식 전부를 그대로 쓴다"},
    {id:"b",t:"의결권 없는 주식을 뺀 수를 쓴다"},
@@ -641,7 +645,8 @@ function toast(msg){const l=$("#layer");const t=document.createElement("div");t.
 
 /* ---------- 채점 ---------- */
 /* 점수 = 맞힌 가중치 / 전체 가중치 x 100. 일반 문항 1, 의안 분류는 의안 하나당 0.5 */
-function isOk(q,a){if(q.type==="multi")return Array.isArray(a)&&a.length===q.answer.length&&q.answer.every(x=>a.includes(x));return a===q.answer}
+const partsOf=q=>q.groups.flatMap(g=>g.parts);
+function isOk(q,a){if(q.type==="select")return !!a&&partsOf(q).every(p=>a[p.id]===q.answer[p.id]);if(q.type==="multi")return Array.isArray(a)&&a.length===q.answer.length&&q.answer.every(x=>a.includes(x));return a===q.answer}
 function grade(answers,matrix){
   const per={};let score=0;
   for(const q of Q){
@@ -669,7 +674,8 @@ function sampleRecords(){
       for(const q of Q){
         if(q.type==="matrix"){for(const it of q.items){const hard=["m7","m8","m10","m15"].includes(it.id)?.15:0;matrix[it.id]=r()<skill+.1-hard?it.a:(it.a==="보통"?"특별":"보통")}}
         else{const hard=["q4","q6","q7","q12"].includes(q.id)?.25:0;
-          if(q.type==="multi"){answers[q.id]=r()<skill-.1?q.answer.slice():q.options.filter(()=>r()<.5).map(o=>o.id)}
+          if(q.type==="select"){const ok=r()<skill-.15,o={};for(const pt of partsOf(q))o[pt.id]=ok?q.answer[pt.id]:q.options[Math.floor(r()*q.options.length)].id;answers[q.id]=o}
+          else if(q.type==="multi"){answers[q.id]=r()<skill-.1?q.answer.slice():q.options.filter(()=>r()<.5).map(o=>o.id)}
           else if(r()<skill+.08-hard)answers[q.id]=q.answer;
           else{const opts=(q.type==="ox"?OX:q.options).filter(o=>o.id!==q.answer);answers[q.id]=opts[Math.floor(r()*opts.length)].id}}
       }
@@ -775,7 +781,7 @@ function newSession(){
   const now=Date.now();
   return {exam:EXAM,dept:S.dept,name:S.name,start:now,endAt:now+EXAMS[EXAM].minutes*60000,order,opt,mOrder:shuffle(MX.map(m=>m.id)),answers:{},matrix:{},qi:0};
 }
-function answered(ses,qid){const a=ses.answers[qid];return QM[qid].type==="matrix"?MX.every(m=>ses.matrix[m.id]):(Array.isArray(a)?a.length>0:a!=null)}
+function answered(ses,qid){const a=ses.answers[qid];return QM[qid].type==="matrix"?MX.every(m=>ses.matrix[m.id]):(QM[qid].type==="select"?!!a&&partsOf(QM[qid]).every(p=>a[p.id]):Array.isArray(a)?a.length>0:a!=null)}
 function saveSes(){S.session.qi=S.qi;store.set("session",S.session)}
 function vQuiz(){
   const ses=S.session,qid=ses.order[S.qi],q=QM[qid],n=ses.order.length;
@@ -783,6 +789,12 @@ function vQuiz(){
   let body="";
   if(q.type==="ox"){
     body=`<div class="ox" role="radiogroup">${OX.map(o=>`<button class="opt" role="radio" aria-checked="${ses.answers[qid]===o.id}" data-act="pick" data-v="${o.id}">${o.t}</button>`).join("")}</div>`;
+  }else if(q.type==="select"){
+    const cur=ses.answers[qid]||{};
+    body=`<p class="small">요건마다 분자와 분모를 하나씩 고릅니다. 네 칸을 모두 맞혀야 정답입니다.</p>${q.groups.map(g=>`<div class="frac"><b>${esc(g.title)}</b>
+      <div class="frac-b"><div class="frac-l">${g.parts.map((pt,i)=>`${i?'<div class="frac-bar" aria-hidden="true"></div>':""}<div class="field"><label class="lb" for="p_${pt.id}">${esc(pt.label)}</label>
+        <select class="sel" id="p_${pt.id}" data-ch="part" data-p="${pt.id}"><option value="">선택하세요</option>${q.options.map(o=>`<option value="${o.id}" ${cur[pt.id]===o.id?"selected":""}>${esc(o.t)}</option>`).join("")}</select></div>`).join("")}</div>
+      <div class="frac-c">${esc(g.cmp)}</div></div></div>`).join("")}`;
   }else if(q.type==="multi"){
     const cur=ses.answers[qid]||[];
     body=`<p class="small">해당하는 것을 모두 고릅니다. 전부 맞혀야 정답입니다. ${cur.length}개 선택됨</p><div class="opts" role="group">${q.options.map(o=>
@@ -801,7 +813,7 @@ function vQuiz(){
   <div class="qtop"><div class="qbar"><span>${esc(EXAMS[EXAM].title)} · ${esc(ses.dept)} · ${esc(ses.name)}</span><span class="sp"></span><span>답한 문항 ${done} / ${n}</span><span class="timer" id="timer">--:--</span></div>
   <div class="prog" aria-hidden="true"><i style="width:${Math.round((S.qi+1)/n*100)}%"></i></div></div>
   <div class="card">
-    <div class="card-h"><div class="chips"><span class="badge">문항 ${S.qi+1} / ${n}</span>${q.type==="ox"?'<span class="badge mut">O/X</span>':""}${q.type==="multi"?'<span class="badge mut">복수 선택</span>':""}</div></div>
+    <div class="card-h"><div class="chips"><span class="badge">문항 ${S.qi+1} / ${n}</span>${q.type==="ox"?'<span class="badge mut">O/X</span>':""}${q.type==="multi"?'<span class="badge mut">복수 선택</span>':""}${q.type==="select"?'<span class="badge mut">분자·분모 선택</span>':""}</div></div>
     <div class="card-c"><p class="qtext">${esc(q.text)}</p>${body}</div>
     <div class="card-f quiz-f"><button class="btn out" data-act="prev" ${S.qi===0?"disabled":""}>이전</button><span class="sp"></span>
       ${isLast?'<button class="btn" data-act="askSubmit">제출하기</button>':'<button class="btn" data-act="next">다음</button>'}</div>
@@ -827,7 +839,7 @@ function submit(auto){
 }
 
 /* ---------- 결과 / 리뷰 ---------- */
-function optText(q,id){if(id==null)return "미응답";if(Array.isArray(id))return id.length?q.options.filter(o=>id.includes(o.id)).map(o=>o.t).join(", "):"미응답";if(q.type==="ox")return id;const o=q.options.find(x=>x.id===id);return o?o.t:"미응답"}
+function optText(q,id){if(q.type==="select"){if(!id)return "미응답";return q.groups.map(g=>g.title+"\n"+g.parts.map(pt=>{const o=q.options.find(x=>x.id===id[pt.id]);return "  "+pt.label+": "+(o?o.t:"미선택")}).join("\n")).join("\n")}if(id==null)return "미응답";if(Array.isArray(id))return id.length?q.options.filter(o=>id.includes(o.id)).map(o=>o.t).join(", "):"미응답";if(q.type==="ox")return id;const o=q.options.find(x=>x.id===id);return o?o.t:"미응답"}
 function lawHTML(q){
   if(!q.law||!q.law.length)return "";
   return `<div class="lawbox"><span class="lawt">근거 조문</span>${q.law.map(k=>{const l=LAW[k];return `<div class="lawi"><b>${esc(l[0])}</b>${l[1]?` <a class="lnk" href="https://www.law.go.kr/법령/${encodeURI(l[1])}" target="_blank" rel="noopener">원문 보기</a>`:""}<p>${esc(l[2])}</p></div>`}).join("")}</div>`;
@@ -1009,7 +1021,7 @@ function aItems(recs){
   const N=recs.length;
   const rows=Q.filter(q=>q.type!=="matrix").map(q=>{
     const ok=recs.filter(r=>isOk(q,r.answers[q.id])).length,rate=Math.round(ok/N*100);
-    const cnt={};if(q.type!=="multi")for(const r of recs){const a=r.answers[q.id];if(a!==q.answer){const k=a==null?"_":a;cnt[k]=(cnt[k]||0)+1}}
+    const cnt={};if(q.type!=="multi"&&q.type!=="select")for(const r of recs){const a=r.answers[q.id];if(a!==q.answer){const k=a==null?"_":a;cnt[k]=(cnt[k]||0)+1}}
     const top=Object.entries(cnt).sort((a,b)=>b[1]-a[1])[0];
     return `<tr><td>${q.n}</td><td class="wrapc">${esc(q.text)}</td><td><div class="bar"><i class="${rate<60?"lowr":""}" style="width:${rate}%"></i></div></td><td><b>${rate}%</b></td>
       <td class="wrapc small">${top?esc(optText(q,top[0]==="_"?null:top[0]))+` (${top[1]}명)`:"없음"}</td></tr>`}).join("");
@@ -1038,6 +1050,7 @@ document.addEventListener("change",e=>{
   const k=e.target.dataset.ch;if(!k)return;
   if(k==="dept"){S.dept=e.target.value;S.name="";S.exam="";render()}
   else if(k==="name"){S.name=e.target.value;S.exam="";render()}
+  else if(k==="part"){const ses=S.session;if(!ses)return;const id=ses.order[S.qi],cur=Object.assign({},ses.answers[id]||{});if(e.target.value)cur[e.target.dataset.p]=e.target.value;else delete cur[e.target.dataset.p];ses.answers[id]=cur;saveSes();const y=window.scrollY,fid=e.target.id;$("#app").innerHTML=vQuiz();startTick();window.scrollTo(0,y);const el=document.getElementById(fid);if(el)el.focus()}
   else if(k==="aExam"){S.aExam=e.target.value;SEL.clear();render()}
   else if(k==="sample"){store.set("sample",e.target.checked);render()}
   else if(k==="fDept"){S.fDept=e.target.value;render()}
