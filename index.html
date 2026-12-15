@@ -663,7 +663,14 @@ function grade(answers,matrix){
 }
 
 /* ---------- 기록 ---------- */
-function realRecords(){return store.get("records",[])}
+const isMain=r=>!r.kind;
+function rawRecords(){return store.get("records",[])}
+function realRecords(){return rawRecords().filter(isMain)}
+/* 오답 재응시: 본시험 기록(m)에 딸린 재응시 기록과 남은 오답 */
+function retriesOf(m){return rawRecords().filter(r=>r.kind==="retry"&&r.base===m.id).sort((a,b)=>a.round-b.round)}
+function wrongOf(m){const qids=[],mitems=[];for(const q of EXAMS[exOf(m)].q){if(q.type==="matrix"){for(const it of q.items)if(m.matrix[it.id]!==it.a)mitems.push(it.id)}else if(!isOk(q,m.answers[q.id]))qids.push(q.id)}return {qids,mitems}}
+function chain(m){const rs=retriesOf(m),remain=rs.length?rs[rs.length-1].remain:wrongOf(m);return {rs,remain,left:remain.qids.length+remain.mitems.length,next:rs.length+1}}
+function retryMinutes(rm){return Math.max(5,Math.ceil((rm.qids.length+Math.ceil(rm.mitems.length/3))*1.5))}
 function sampleRecords(){
   const cur=EXAM;setExam("agm");const r=rng(20261214),out=[];let k=0;
   const days=[8,9,10,11];
@@ -691,8 +698,9 @@ function allRecords(){const real=realRecords();if(!store.get("sample",true))retu
 
 /* 응시 기록 삭제: 기록을 지우고, 그 사람이 다시 응시할 수 있게 한다 */
 function deleteRecords(ids){
-  const real=realRecords(),gone=real.filter(r=>ids.includes(r.id)),keep=real.filter(r=>!ids.includes(r.id));
-  store.set("records",keep);
+  const raw=rawRecords(),gone=raw.filter(r=>isMain(r)&&ids.includes(r.id));
+  const all=raw.filter(r=>!ids.includes(r.id)&&!(r.kind==="retry"&&gone.some(g=>g.id===r.base))),keep=all.filter(isMain);
+  store.set("records",all);
   const sm=ids.filter(id=>!gone.some(r=>r.id===id));
   if(sm.length)store.set("hiddenSamples",store.get("hiddenSamples",[]).concat(sm));
   const rt=store.get("retake",{});
@@ -745,6 +753,7 @@ function vStart(){
   const st=canStart();
   const names=S.dept?ROSTER[S.dept]:[];
   const ex=S.exam?EXAMS[S.exam]:null;
+  const lastM=S.dept&&S.name&&S.exam?myRecords(S.dept,S.name,S.exam).slice(-1)[0]:null,ch=lastM&&!st.retake?chain(lastM):null;
   return `<div class="wrap"><div class="card">
   <div class="card-h"><div class="chips"><span class="badge">${esc(CFG.round)} 테스트</span></div>
     <h1>응시자 정보와 시험 선택</h1><p class="desc">소속과 이름을 고른 뒤 응시할 시험을 선택하세요. 두 시험은 따로 응시합니다.</p></div>
@@ -766,22 +775,28 @@ function vStart(){
       <div><span>만점</span><b>100점</b></div>
       <div><span>합격 기준</span><b>${CFG.pass}점 이상</b></div>
     </div>
-    ${st.why?`<div class="alert bad"><b>응시할 수 없습니다</b><span>${esc(st.why)}</span></div>`:""}
+    ${ch?`<div class="alert"><b>${esc(S.name)} 님은 ${esc(ex.title)} 시험에 이미 응시했습니다 (${lastM.score}점)</b>
+      <span>${ch.left?`틀린 문제 ${ch.left}개를 오답 재응시 ${ch.next}회차로 다시 풀 수 있습니다. 오답 재응시는 횟수 제한이 없습니다.`:"틀렸던 문제를 모두 해결했습니다. 더 풀 오답이 없습니다."}</span>
+      <span>본시험을 처음부터 다시 보는 것은 관리자가 허용한 경우에만 가능합니다.</span></div>`:(st.why?`<div class="alert bad"><b>응시할 수 없습니다</b><span>${esc(st.why)}</span></div>`:"")}
     ${st.retake?`<div class="alert"><b>재응시가 허용되었습니다</b><span>이번 응시는 2회차 이상으로 기록됩니다.</span></div>`:""}
   </div>
-  <div class="card-f"><button class="btn" data-act="start" ${st.ok?"":"disabled"}>테스트 시작</button></div>
+  <div class="card-f"><button class="btn" data-act="start" ${st.ok?"":"disabled"}>테스트 시작</button>${ch&&ch.left?`<button class="btn" data-act="retryAsk" data-id="${esc(lastM.id)}">오답 재응시 시작 (${ch.next}회차, ${ch.left}개)</button>`:""}</div>
   </div></div>`;
 }
 
 /* ---------- 문제 풀이 ---------- */
-function newSession(){
+function newSession(retry){
   setExam(S.exam);
-  const order=shuffle(Q.filter(q=>q.type!=="matrix").map(q=>q.id)).concat(MXQ?[MXQ.id]:[]);
   const opt={};for(const q of Q)if(q.type==="mc")opt[q.id]=shuffle(q.options.map(o=>o.id));
   const now=Date.now();
+  if(retry){
+    const rm=retry.remain,order=shuffle(rm.qids.slice()).concat(rm.mitems.length&&MXQ?[MXQ.id]:[]);
+    return {exam:EXAM,dept:S.dept,name:S.name,start:now,endAt:now+retryMinutes(rm)*60000,order,opt,mOrder:shuffle(rm.mitems.slice()),answers:{},matrix:{},qi:0,retry:{base:retry.base,round:retry.round}};
+  }
+  const order=shuffle(Q.filter(q=>q.type!=="matrix").map(q=>q.id)).concat(MXQ?[MXQ.id]:[]);
   return {exam:EXAM,dept:S.dept,name:S.name,start:now,endAt:now+EXAMS[EXAM].minutes*60000,order,opt,mOrder:shuffle(MX.map(m=>m.id)),answers:{},matrix:{},qi:0};
 }
-function answered(ses,qid){const a=ses.answers[qid];return QM[qid].type==="matrix"?MX.every(m=>ses.matrix[m.id]):(QM[qid].type==="select"?!!a&&partsOf(QM[qid]).every(p=>a[p.id]):Array.isArray(a)?a.length>0:a!=null)}
+function answered(ses,qid){const a=ses.answers[qid];return QM[qid].type==="matrix"?ses.mOrder.every(id=>ses.matrix[id]):(QM[qid].type==="select"?!!a&&partsOf(QM[qid]).every(p=>a[p.id]):Array.isArray(a)?a.length>0:a!=null)}
 function saveSes(){S.session.qi=S.qi;store.set("session",S.session)}
 function vQuiz(){
   const ses=S.session,qid=ses.order[S.qi],q=QM[qid],n=ses.order.length;
@@ -803,18 +818,18 @@ function vQuiz(){
     body=`<div class="opts" role="radiogroup">${ses.opt[qid].map(oid=>{const o=q.options.find(x=>x.id===oid);
       return `<button class="opt" role="radio" aria-checked="${ses.answers[qid]===oid}" data-act="pick" data-v="${oid}"><span class="rd" aria-hidden="true"></span><span>${esc(o.t)}</span></button>`}).join("")}</div>`;
   }else{
-    const cnt=MX.filter(m=>ses.matrix[m.id]).length;
-    body=`<p class="small">의안마다 하나씩 고릅니다. ${cnt} / ${MX.length} 선택됨</p><div>${ses.mOrder.map(mid=>{const m=MX.find(x=>x.id===mid);
+    const cnt=ses.mOrder.filter(id=>ses.matrix[id]).length;
+    body=`<p class="small">의안마다 하나씩 고릅니다. ${cnt} / ${ses.mOrder.length} 선택됨</p><div>${ses.mOrder.map(mid=>{const m=MX.find(x=>x.id===mid);
       return `<div class="mrow"><span class="nm">${esc(m.t)}</span><span class="seg" role="group" aria-label="${esc(m.t)}">
         ${["보통","특별"].map(v=>`<button aria-pressed="${ses.matrix[mid]===v}" data-act="mpick" data-m="${mid}" data-v="${v}">${v}결의</button>`).join("")}</span></div>`}).join("")}</div>`;
   }
   const isLast=S.qi===n-1;
   return `<div class="wrap">
-  <div class="qtop"><div class="qbar"><span>${esc(EXAMS[EXAM].title)} · ${esc(ses.dept)} · ${esc(ses.name)}</span><span class="sp"></span><span>답한 문항 ${done} / ${n}</span><span class="timer" id="timer">--:--</span></div>
+  <div class="qtop"><div class="qbar"><span>${esc(EXAMS[EXAM].title)}${ses.retry?` 오답 재응시 ${ses.retry.round}회차`:""} · ${esc(ses.dept)} · ${esc(ses.name)}</span><span class="sp"></span><span>답한 문항 ${done} / ${n}</span><span class="timer" id="timer">--:--</span></div>
   <div class="prog" aria-hidden="true"><i style="width:${Math.round((S.qi+1)/n*100)}%"></i></div></div>
   <div class="card">
     <div class="card-h"><div class="chips"><span class="badge">문항 ${S.qi+1} / ${n}</span>${q.type==="ox"?'<span class="badge mut">O/X</span>':""}${q.type==="multi"?'<span class="badge mut">복수 선택</span>':""}${q.type==="select"?'<span class="badge mut">분자·분모 선택</span>':""}</div></div>
-    <div class="card-c"><p class="qtext">${esc(q.text)}</p>${body}</div>
+    <div class="card-c"><p class="qtext">${esc(q.type==="matrix"&&ses.retry?"다음 의안이 각각 보통결의인지 특별결의인지 고르시오.":q.text)}</p>${body}</div>
     <div class="card-f quiz-f"><button class="btn out" data-act="prev" ${S.qi===0?"disabled":""}>이전</button><span class="sp"></span>
       ${isLast?'<button class="btn" data-act="askSubmit">제출하기</button>':'<button class="btn" data-act="next">다음</button>'}</div>
   </div>
@@ -829,8 +844,18 @@ function startTick(){
 }
 function submit(auto){
   const ses=S.session;if(!ses)return;setExam(ses.exam||"agm");
-  const end=Math.min(Date.now(),ses.endAt),g=grade(ses.answers,ses.matrix);
-  const recs=realRecords();
+  const end=Math.min(Date.now(),ses.endAt);
+  if(ses.retry){
+    const qids=ses.order.filter(id=>QM[id].type!=="matrix"),mitems=ses.mOrder.slice();
+    const wq=qids.filter(id=>!isOk(QM[id],ses.answers[id])),wm=mitems.filter(id=>ses.matrix[id]!==MX.find(x=>x.id===id).a);
+    const total=qids.length+mitems.length;
+    const rr={id:"t"+Date.now(),kind:"retry",exam:EXAM,dept:ses.dept,name:ses.name,base:ses.retry.base,round:ses.retry.round,start:ses.start,end,dur:Math.round((end-ses.start)/1000),qids,mitems,answers:ses.answers,matrix:ses.matrix,total,correct:total-wq.length-wm.length,remain:{qids:wq,mitems:wm},auto:!!auto};
+    const raw=rawRecords();raw.push(rr);store.set("records",raw);
+    store.del("session");S.session=null;S.last=rr;S.view="result";clearInterval(tick);tick=null;render();
+    if(auto)toast("제한 시간이 끝나 자동 제출되었습니다");return;
+  }
+  const g=grade(ses.answers,ses.matrix);
+  const recs=rawRecords();
   const rec={id:"r"+Date.now(),round:CFG.round,exam:EXAM,dept:ses.dept,name:ses.name,attempt:myRecords(ses.dept,ses.name,EXAM).length+1,start:ses.start,end,dur:Math.round((end-ses.start)/1000),answers:ses.answers,matrix:ses.matrix,score:g.score,pass:g.pass,auto:!!auto};
   recs.push(rec);store.set("records",recs);
   const rt=store.get("retake",{});delete rt[rk(EXAM,ses.dept,ses.name)];store.set("retake",rt);
@@ -847,13 +872,14 @@ function lawHTML(q){
 function expHTML(q){return `${lawHTML(q)}<div class="exp"><span class="lawt">풀이</span><p>${esc(q.exp)}</p></div>`}
 function reviewHTML(rec){
   setExam(exOf(rec));
-  const g=grade(rec.answers,rec.matrix);
-  return Q.map(q=>{
+  const g=grade(rec.answers,rec.matrix),R=rec.kind==="retry"?rec:null;
+  return Q.filter(q=>!R||(q.type==="matrix"?R.mitems.length>0:R.qids.includes(q.id))).map(q=>{
     const p=g.per[q.id];
     if(q.type==="matrix"){
-      return `<div class="rev"><div class="rev-h"><span class="badge ${p.pts===p.max?"ok":(p.pts>=p.max*.8?"mut":"bad")}">${p.pts} / ${p.max} 정답</span><p>${q.n}. ${esc(q.text)}</p></div>
+      const its=R?q.items.filter(it=>R.mitems.includes(it.id)):q.items,mp=its.filter(it=>p.items[it.id]).length;
+      return `<div class="rev"><div class="rev-h"><span class="badge ${mp===its.length?"ok":(mp>=its.length*.8?"mut":"bad")}">${mp} / ${its.length} 정답</span><p>${q.n}. ${esc(R?"다음 의안이 각각 보통결의인지 특별결의인지 고르시오.":q.text)}</p></div>
         <div class="tw"><table><thead><tr><th>의안</th><th>선택한 답</th><th>정답</th><th></th><th>근거 조문과 이유</th></tr></thead><tbody>
-        ${q.items.map(it=>`<tr><td>${esc(it.t)}</td><td>${esc(rec.matrix[it.id]||"미응답")}</td><td>${it.a}</td><td><span class="badge ${p.items[it.id]?"ok":"bad"}">${p.items[it.id]?"정답":"오답"}</span></td><td class="wrapc small"><b>상법 ${esc(it.law)}</b><br>${esc(it.why)}</td></tr>`).join("")}
+        ${its.map(it=>`<tr><td>${esc(it.t)}</td><td>${esc(rec.matrix[it.id]||"미응답")}</td><td>${it.a}</td><td><span class="badge ${p.items[it.id]?"ok":"bad"}">${p.items[it.id]?"정답":"오답"}</span></td><td class="wrapc small"><b>상법 ${esc(it.law)}</b><br>${esc(it.why)}</td></tr>`).join("")}
         </tbody></table></div>${expHTML(q)}</div>`;
     }
     return `<div class="rev"><div class="rev-h"><span class="badge ${p.correct?"ok":"bad"}">${p.correct?"정답":"오답"}</span><p>${q.n}. ${esc(q.text)}</p></div>
@@ -861,15 +887,29 @@ function reviewHTML(rec){
       ${expHTML(q)}</div>`;
   }).join("");
 }
-function vResult(rec){
+function vRetryResult(rec){
   setExam(exOf(rec));
+  const left=rec.remain.qids.length+rec.remain.mitems.length;
+  return `<div class="wrap"><div class="card">
+    <div class="card-h"><div class="chips"><span class="badge">오답 재응시 ${rec.round}회차</span><span class="badge">${esc(EXAMS[EXAM].title)}</span><span class="badge ${left?"bad":"ok"}">${left?`남은 오답 ${left}개`:"오답 모두 해결"}</span></div>
+      <h1>${esc(rec.name)} 님의 오답 재응시 결과</h1><p class="desc">${esc(rec.dept)} · 제출 ${fmtDT(rec.end)} · 소요 시간 ${fmtDur(rec.dur)}</p></div>
+    <div class="card-c"><div class="score"><b>${rec.correct}</b><span class="desc">/ ${rec.total}개 정답</span></div>
+      <p class="desc">${left?`이번에도 틀린 ${left}개는 다음 회차에 다시 풀 수 있습니다.`:"틀렸던 문제를 모두 맞혔습니다."} 본시험 점수는 바뀌지 않으며, 결과는 관리자에게 전달되었습니다.</p></div>
+    <div class="card-f">${left?`<button class="btn" data-act="retryAsk" data-id="${esc(rec.base)}">남은 오답 다시 풀기 (${rec.round+1}회차)</button>`:""}<button class="btn out" data-act="home">처음 화면으로</button></div></div>
+    <div class="card"><div class="card-h"><h2>이번 회차 문항의 정답과 해설</h2><p class="desc">문항 번호는 원래 출제 순서입니다. 근거 조문은 이해하기 쉽게 풀어 쓴 요지이며, 정확한 문구는 원문 보기에서 확인하세요.</p></div><div class="card-c">${reviewHTML(rec)}</div></div>
+  </div>`;
+}
+function vResult(rec){
+  if(rec.kind==="retry")return vRetryResult(rec);
+  setExam(exOf(rec));
+  const mainCh=chain(rec);
   const wrong=Q.filter(q=>!grade(rec.answers,rec.matrix).per[q.id].correct).length;
   return `<div class="wrap"><div class="card">
     <div class="card-h"><div class="chips"><span class="badge ${rec.pass?"ok":"bad"}">${rec.pass?"합격":"불합격"}</span><span class="badge mut">${rec.attempt}회차</span><span class="badge">${esc(EXAMS[EXAM].title)}</span></div>
       <h1>${esc(rec.name)} 님의 결과</h1><p class="desc">${esc(rec.dept)} · 제출 ${fmtDT(rec.end)} · 소요 시간 ${fmtDur(rec.dur)}</p></div>
     <div class="card-c"><div class="score"><b>${rec.score}</b><span class="desc">/ 100점 · 합격 기준 ${CFG.pass}점</span></div>
       <p class="desc">${wrong?`만점이 아닌 문항이 ${wrong}개 있습니다. 아래 해설을 확인하세요.`:"모든 문항을 맞혔습니다."} 결과는 관리자에게 전달되었습니다.</p></div>
-    <div class="card-f"><button class="btn out" data-act="home">처음 화면으로</button></div></div>
+    <div class="card-f">${mainCh.left?`<button class="btn" data-act="retryAsk" data-id="${esc(rec.id)}">오답 재응시 (${mainCh.left}개)</button>`:""}<button class="btn out" data-act="home">처음 화면으로</button></div></div>
     <div class="card"><div class="card-h"><h2>문항별 정답과 해설</h2><p class="desc">문항 번호는 원래 출제 순서입니다. 근거 조문은 이해하기 쉽게 풀어 쓴 요지이며, 정확한 문구는 원문 보기에서 확인하세요.</p></div><div class="card-c">${reviewHTML(rec)}</div></div>
   </div>`;
 }
@@ -913,7 +953,10 @@ function aStatus(recs){
     <div class="card tile"><span>평균 점수</span><b>${avg}점</b></div>
     <div class="card tile"><span>합격률</span><b>${done.length?Math.round(passN/done.length*100):0}%</b></div></div>
   <div class="card"><div class="card-h"><h2>소속별 현황</h2><p class="desc">한 사람이 여러 번 응시했으면 가장 최근 회차로 계산합니다.</p></div>
-  <div class="card-c"><div class="tw"><table><thead><tr><th>소속</th><th>대상</th><th>응시</th><th>미응시</th><th>평균</th><th>합격률</th><th>미응시자</th></tr></thead><tbody>${rows}</tbody></table></div></div></div>`;
+  <div class="card-c"><div class="tw"><table><thead><tr><th>소속</th><th>대상</th><th>응시</th><th>미응시</th><th>평균</th><th>합격률</th><th>미응시자</th></tr></thead><tbody>${rows}</tbody></table></div></div></div>
+  <div class="card"><div class="card-h"><h2>오답 재응시 현황</h2><p class="desc">본시험에서 틀린 문제만 다시 푸는 재응시의 진행 상황입니다. 본시험 점수와 합격률에는 반영되지 않습니다.</p></div>
+  <div class="card-c"><div class="tw"><table><thead><tr><th>소속</th><th>본시험 응시</th><th>재응시 참여</th><th>오답 모두 해결</th><th>평균 재응시 횟수</th><th>남은 오답 평균</th></tr></thead><tbody>${Object.keys(ROSTER).map(d=>{const cs=done.filter(r=>r.dept===d).map(chain);
+    return `<tr><td><b>${esc(d)}</b></td><td>${cs.length}</td><td>${cs.filter(c=>c.rs.length).length}</td><td>${cs.filter(c=>!c.left).length}</td><td>${cs.length?Math.round(cs.reduce((a,c)=>a+c.rs.length,0)/cs.length*10)/10+"회":"-"}</td><td>${cs.length?Math.round(cs.reduce((a,c)=>a+c.left,0)/cs.length*10)/10+"개":"-"}</td></tr>`}).join("")}</tbody></table></div></div></div>`;
 }
 function aRecords(recs){
   let list=recs.slice().sort((a,b)=>S.sort==="asc"?a.score-b.score||b.end-a.end:S.sort==="desc"?b.score-a.score||b.end-a.end:b.end-a.end);
@@ -926,9 +969,9 @@ function aRecords(recs){
     <input class="inp" id="fText" data-in="fText" placeholder="이름 검색" value="${esc(S.fText)}" aria-label="이름 검색">
     <span class="small">${list.length}건</span><span class="sp"></span>
     <button class="btn out sm" data-act="askDelSel" ${SEL.size?"":"disabled"}>선택한 기록 삭제${SEL.size?` (${SEL.size})`:""}</button></div>
-  <div class="tw"><table><thead><tr><th><span class="small">선택</span></th><th>소속</th><th>이름</th><th>회차</th><th>시작</th><th>제출</th><th>소요 시간</th><th><button class="thb" data-act="sortScore" aria-label="점수로 정렬">점수 ${S.sort==="asc"?"▲":S.sort==="desc"?"▼":"↕"}</button></th><th>결과</th><th></th></tr></thead><tbody>
+  <div class="tw"><table><thead><tr><th><span class="small">선택</span></th><th>소속</th><th>이름</th><th>회차</th><th>시작</th><th>제출</th><th>소요 시간</th><th><button class="thb" data-act="sortScore" aria-label="점수로 정렬">점수 ${S.sort==="asc"?"▲":S.sort==="desc"?"▼":"↕"}</button></th><th>결과</th><th>오답 재응시</th><th>남은 오답</th><th></th></tr></thead><tbody>
   ${list.length?list.map(r=>`<tr class="click" data-act="detail" data-id="${esc(r.id)}" tabindex="0"><td data-act="sel" data-id="${esc(r.id)}" style="cursor:default"><input type="checkbox" class="ck" aria-label="${esc(r.name)} 기록 선택" ${SEL.has(r.id)?"checked":""}></td><td>${esc(r.dept)}</td><td><b>${esc(r.name)}</b></td><td>${r.attempt}회차</td><td>${fmtDT(r.start)}</td><td>${fmtDT(r.end)}</td><td>${fmtDur(r.dur)}</td><td><b>${r.score}</b></td>
-    <td><span class="badge ${r.pass?"ok":"bad"}">${r.pass?"합격":"불합격"}</span></td><td>${r.sample?'<span class="badge mut">샘플</span>':""}${r.auto?'<span class="badge mut">시간 종료</span>':""}${rt[rk(exOf(r),r.dept,r.name)]?'<span class="badge">재응시 허용됨</span>':""}</td></tr>`).join(""):'<tr><td colspan="10" class="small">조건에 맞는 기록이 없습니다.</td></tr>'}
+    <td><span class="badge ${r.pass?"ok":"bad"}">${r.pass?"합격":"불합격"}</span></td>${(c=>`<td>${c.rs.length?c.rs.length+"회":'<span class="small">-</span>'}</td><td>${c.left?c.left+"개":'<span class="badge ok">없음</span>'}</td>`)(chain(r))}<td>${r.sample?'<span class="badge mut">샘플</span>':""}${r.auto?'<span class="badge mut">시간 종료</span>':""}${rt[rk(exOf(r),r.dept,r.name)]?'<span class="badge">재응시 허용됨</span>':""}</td></tr>`).join(""):'<tr><td colspan="12" class="small">조건에 맞는 기록이 없습니다.</td></tr>'}
   </tbody></table></div></div></div>`;
 }
 /* ---------- 종합: 두 시험을 사람 기준으로 합친다 (시험별 최근 회차, 종합 점수는 두 점수의 평균) ---------- */
@@ -967,8 +1010,8 @@ function allRecordsView(){
     <select class="sel" id="fDept" data-ch="fDept" aria-label="소속 필터"><option value="">전체 소속</option>${Object.keys(ROSTER).map(d=>`<option ${d===S.fDept?"selected":""}>${esc(d)}</option>`).join("")}</select>
     <input class="inp" id="fText" data-in="fText" placeholder="이름 검색" value="${esc(S.fText)}" aria-label="이름 검색">
     <span class="small">${ps.length}명</span></div>
-  <div class="tw"><table><thead><tr><th>소속</th><th>이름</th><th>직급</th><th>${esc(T_A())}</th><th>${esc(T_E())}</th><th><button class="thb" data-act="sortScore" aria-label="종합 점수로 정렬">종합 점수 ${S.sort==="asc"?"▲":"▼"}</button></th><th>종합 결과</th></tr></thead><tbody>
-  ${ps.length?ps.map(p=>`<tr><td>${esc(p.d)}</td><td><b>${esc(p.n)}</b></td><td>${esc(p.k)}</td><td>${sc(p.a)}</td><td>${sc(p.e)}</td><td>${p.total==null?'<span class="small">-</span>':"<b>"+p.total+"</b>"}</td><td>${p.total==null?'<span class="badge mut">미완료</span>':`<span class="badge ${p.pass?"ok":"bad"}">${p.pass?"모두 합격":"불합격 있음"}</span>`}</td></tr>`).join(""):'<tr><td colspan="7" class="small">조건에 맞는 기록이 없습니다.</td></tr>'}
+  <div class="tw"><table><thead><tr><th>소속</th><th>이름</th><th>직급</th><th>${esc(T_A())}</th><th>${esc(T_E())}</th><th><button class="thb" data-act="sortScore" aria-label="종합 점수로 정렬">종합 점수 ${S.sort==="asc"?"▲":"▼"}</button></th><th>종합 결과</th><th>남은 오답</th></tr></thead><tbody>
+  ${ps.length?ps.map(p=>`<tr><td>${esc(p.d)}</td><td><b>${esc(p.n)}</b></td><td>${esc(p.k)}</td><td>${sc(p.a)}</td><td>${sc(p.e)}</td><td>${p.total==null?'<span class="small">-</span>':"<b>"+p.total+"</b>"}</td><td>${p.total==null?'<span class="badge mut">미완료</span>':`<span class="badge ${p.pass?"ok":"bad"}">${p.pass?"모두 합격":"불합격 있음"}</span>`}</td><td>${(n=>n?n+"개":'<span class="badge ok">없음</span>')((p.a?chain(p.a).left:0)+(p.e?chain(p.e).left:0))}</td></tr>`).join(""):'<tr><td colspan="8" class="small">조건에 맞는 기록이 없습니다.</td></tr>'}
   </tbody></table></div></div></div>`;
 }
 function allOrg(){
@@ -984,7 +1027,7 @@ function allItems(){
   setExam("agm");return h;
 }
 function allCsv(){
-  const rows=[["소속","이름","직급",T_A()+" 점수",T_A()+" 결과",T_E()+" 점수",T_E()+" 결과","종합 점수","종합 결과"]].concat(allPeople().map(p=>[p.d,p.n,p.k,p.a?p.a.score:"",p.a?(p.a.pass?"합격":"불합격"):"미응시",p.e?p.e.score:"",p.e?(p.e.pass?"합격":"불합격"):"미응시",p.total==null?"":p.total,p.total==null?"미완료":(p.pass?"모두 합격":"불합격 있음")]));
+  const rows=[["소속","이름","직급",T_A()+" 점수",T_A()+" 결과",T_E()+" 점수",T_E()+" 결과","종합 점수","종합 결과","남은 오답"]].concat(allPeople().map(p=>[p.d,p.n,p.k,p.a?p.a.score:"",p.a?(p.a.pass?"합격":"불합격"):"미응시",p.e?p.e.score:"",p.e?(p.e.pass?"합격":"불합격"):"미응시",p.total==null?"":p.total,p.total==null?"미완료":(p.pass?"모두 합격":"불합격 있음"),(p.a?chain(p.a).left:0)+(p.e?chain(p.e).left:0)]));
   return rows.map(row=>row.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(",")).join("\n");
 }
 /* 조직별 결과: 본부별·직급별 정답률 (한 사람이 여러 번 응시했으면 최근 회차 기준) */
@@ -1035,8 +1078,8 @@ function aItems(recs){
 function csv(){
   if(S.aExam==="all")return allCsv();
   setExam(S.aExam);
-  const head=["소속","이름","회차","시작","제출","소요(초)","점수","결과"].concat(Q.filter(q=>q.type!=="matrix").map(q=>q.n+"번"),MX.map(m=>MXQ.n+"번-"+m.t),["샘플"]);
-  const lines=allRecords().filter(r=>exOf(r)===EXAM).map(r=>[r.dept,r.name,r.attempt,fmtDT(r.start),fmtDT(r.end),r.dur,r.score,r.pass?"합격":"불합격"]
+  const head=["소속","이름","회차","시작","제출","소요(초)","점수","결과","오답 재응시 횟수","남은 오답"].concat(Q.filter(q=>q.type!=="matrix").map(q=>q.n+"번"),MX.map(m=>MXQ.n+"번-"+m.t),["샘플"]);
+  const lines=allRecords().filter(r=>exOf(r)===EXAM).map(r=>[r.dept,r.name,r.attempt,fmtDT(r.start),fmtDT(r.end),r.dur,r.score,r.pass?"합격":"불합격",chain(r).rs.length,chain(r).left]
     .concat(Q.filter(q=>q.type!=="matrix").map(q=>isOk(q,r.answers[q.id])?"O":"X"),MX.map(m=>r.matrix[m.id]===m.a?"O":"X"),[r.sample?"Y":""]));
   return [head].concat(lines).map(row=>row.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(",")).join("\n");
 }
@@ -1079,6 +1122,17 @@ document.addEventListener("click",e=>{
       <li>100점 만점에 ${CFG.pass}점 이상이면 합격입니다. 재응시는 관리자가 허용한 경우에만 가능합니다.</li></ul>
       <div class="dlg-f"><button class="btn out" data-act="dlgClose">취소</button><button class="btn" data-act="startGo">확인</button></div>`);
     const b=document.querySelector('.dlg [data-act=startGo]');if(b)b.focus()}
+  else if(a==="retryAsk"){
+    const m=rawRecords().find(r=>r.id===t.dataset.id&&isMain(r));if(!m)return;const c=chain(m);if(!c.left)return;
+    openDlg(`<h2>오답 재응시 안내</h2><p class="desc">${esc(m.dept)} · ${esc(m.name)} · ${esc(EXAMS[exOf(m)].title)} · 오답 재응시 ${c.next}회차</p>
+      <ul class="guide"><li>이전에 틀린 <b>${c.left}개</b>만 다시 풉니다. 제한 시간은 <b>${retryMinutes(c.remain)}분</b>입니다.</li>
+      <li>확인을 누르면 바로 시간이 흐르기 시작합니다.</li>
+      <li>이번에도 틀린 문제는 다음 회차에 다시 나옵니다. 회차 제한은 없습니다.</li>
+      <li>본시험 점수와 합격 여부는 바뀌지 않습니다. 재응시 결과는 따로 기록됩니다.</li></ul>
+      <div class="dlg-f"><button class="btn out" data-act="dlgClose">취소</button><button class="btn" data-act="retryGo" data-id="${esc(m.id)}">확인</button></div>`);
+    const b=document.querySelector('.dlg [data-act=retryGo]');if(b)b.focus()}
+  else if(a==="retryGo"){closeDlg();const m=rawRecords().find(r=>r.id===t.dataset.id&&isMain(r));if(!m)return;const c=chain(m);if(!c.left)return;
+    S.dept=m.dept;S.name=m.name;S.exam=exOf(m);S.session=newSession({base:m.id,round:c.next,remain:c.remain});S.qi=0;S.last=null;saveSes();S.view="quiz";render()}
   else if(a==="startGo"){closeDlg();if(!canStart().ok)return;S.session=newSession();S.qi=0;S.last=null;saveSes();S.view="quiz";render()}
   else if(a==="pick"){ses.answers[ses.order[S.qi]]=t.dataset.v;saveSes();const y=window.scrollY;$("#app").innerHTML=vQuiz();startTick();window.scrollTo(0,y)}
   else if(a==="mtoggle"){const id=ses.order[S.qi],cur=(ses.answers[id]||[]).slice(),i=cur.indexOf(t.dataset.v);if(i<0)cur.push(t.dataset.v);else cur.splice(i,1);ses.answers[id]=cur;saveSes();const y=window.scrollY;$("#app").innerHTML=vQuiz();startTick();window.scrollTo(0,y)}
@@ -1105,7 +1159,7 @@ document.addEventListener("click",e=>{
   else if(a==="sel"){const id=t.dataset.id;if(e.target.tagName!=="INPUT"){if(SEL.has(id))SEL.delete(id);else SEL.add(id)}else{if(e.target.checked)SEL.add(id);else SEL.delete(id)}const y=window.scrollY;$("#app").innerHTML=vAdmin();window.scrollTo(0,y)}
   else if(a==="askDelSel"||a==="askDelOne"){
     const ids=a==="askDelOne"?[t.dataset.id]:[...SEL];const rs=allRecords().filter(r=>ids.includes(r.id));if(!rs.length)return;closeDlg();
-    openDlg(`<h2>응시 기록 ${rs.length}건을 삭제할까요?</h2><p class="desc">${rs.map(r=>esc(r.name)+"("+esc(r.dept)+", "+r.score+"점)").join(", ")}</p><p class="desc">삭제한 기록은 되돌릴 수 없습니다. 삭제하면 해당 직원은 다시 응시할 수 있습니다.</p>
+    openDlg(`<h2>응시 기록 ${rs.length}건을 삭제할까요?</h2><p class="desc">${rs.map(r=>esc(r.name)+"("+esc(r.dept)+", "+r.score+"점)").join(", ")}</p><p class="desc">삭제한 기록은 되돌릴 수 없습니다. 이 기록에 딸린 오답 재응시 기록도 함께 삭제됩니다. 삭제하면 해당 직원은 다시 응시할 수 있습니다.</p>
       <div class="dlg-f"><button class="btn out" data-act="dlgClose">취소</button><button class="btn" data-act="doDel" data-ids="${esc(ids.join(","))}">삭제</button></div>`)}
   else if(a==="doDel"){const ids=t.dataset.ids.split(",");deleteRecords(ids);ids.forEach(i=>SEL.delete(i));closeDlg();render();toast(`응시 기록 ${ids.length}건을 삭제했습니다`)}
   else if(a==="detail"){
@@ -1113,6 +1167,7 @@ document.addEventListener("click",e=>{
     const key=rk(exOf(r),r.dept,r.name),rt=store.get("retake",{});
     openDlg(`<div class="chips"><span class="badge ${r.pass?"ok":"bad"}">${r.pass?"합격":"불합격"}</span><span class="badge mut">${r.attempt}회차</span>${r.sample?'<span class="badge mut">샘플</span>':""}</div>
       <h2>${esc(r.name)} · ${esc(r.dept)} · ${r.score}점</h2><p class="desc">시작 ${fmtDT(r.start)} · 제출 ${fmtDT(r.end)} · 소요 ${fmtDur(r.dur)}</p>
+      ${(c=>`<div class="alert"><b>오답 재응시 ${c.rs.length?c.rs.length+"회":"기록 없음"} · 남은 오답 ${c.left}개</b>${c.rs.map(x=>`<span>${x.round}회차 (${fmtDT(x.end)}): ${x.total}개 중 ${x.correct}개 정답, 남은 오답 ${x.remain.qids.length+x.remain.mitems.length}개</span>`).join("")}</div>`)(chain(r))}
       ${reviewHTML(r)}
       <div class="dlg-f"><button class="btn out" data-act="askDelOne" data-id="${esc(r.id)}">이 기록 삭제</button>${r.sample?"":`<button class="btn out" data-act="retake" data-k="${esc(key)}">${rt[key]?"재응시 허용 취소":"재응시 허용"}</button>`}<button class="btn" data-act="dlgClose">닫기</button></div>`,true)}
   else if(a==="retake"){const rt=store.get("retake",{}),k=t.dataset.k;if(rt[k])delete rt[k];else rt[k]=true;store.set("retake",rt);closeDlg();render();toast(rt[k]?"재응시를 허용했습니다":"재응시 허용을 취소했습니다")}
