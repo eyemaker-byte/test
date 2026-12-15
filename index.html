@@ -188,14 +188,14 @@ button,select,a{touch-action:manipulation;-webkit-tap-highlight-color:transparen
 "use strict";
 /* ---------- 설정 ---------- */
 const CFG={minutes:10,pass:80,adminPw:"5947",round:"1차"};
-/* 샘플 명단: 실제 직원 명단을 받으면 이 배열만 바꾼다 */
+/* 직원 명단: 조직도 2026.12.14 기준 112명 */
 const ROSTER={
-  "EMC":["김도현","이서연","박준호","최유진","정민재"],
-  "CS본부":["강하늘","윤지호","임수빈","한예린","오태양","서지우"],
-  "DS본부":["신우진","배소윤","조현우","문가은","류시온"]
+  "EMC":["김진한", "박성용", "박준호", "이종승", "이준호"],
+  "BS본부":["김아리", "김지우", "김효식", "박준형", "서지의", "유은지", "조이슬"],
+  "CS본부":["강바다", "강상구", "강종성", "고창현", "곽선우", "구태림", "권형준", "김동명", "김동식", "김민지", "김소진", "김용현", "김우일", "김원진", "김지수", "김혜겸", "김훈호", "명혜리", "박경수", "박민석", "박서정", "박유찬", "배주영", "배주화", "서라미", "신지수", "양정모", "염태우", "유승현", "유영재", "유종만", "윤원섭", "이관배", "이다경", "이민성", "이지수", "임태용", "장윤선", "정주항", "조성환", "지현", "천재민", "최길환", "하상준", "하수림", "한정선", "한정현", "허준혁", "황호연"],
+  "DS본부":["강유정", "고기웅", "고은선", "권자영", "김규표", "김동현", "김세영", "김원기", "김재현", "김지현", "김진호", "김형기", "김혜민", "노우정", "도지연", "마수한", "박건희", "박선화", "박성국", "박영직", "박준형", "박중선", "박지원", "백다현", "신원표", "오소미", "우명희", "원기연", "유강산", "윤대일", "윤소영", "이기혁", "이민서", "이유정", "이은린", "이재희", "이지현", "이혜림", "장예은", "장하영", "전수현", "전현정", "정재원", "정지훈", "조인기", "조항철", "최민석", "최서요", "최소미", "함강식", "황세준"]
 };
-/* 샘플 직급: 본부별 첫 번째는 실장, 두 번째는 팀장, 나머지는 매니저 */
-const RANK={};for(const [d,ns] of Object.entries(ROSTER)){if(d!=="EMC"){RANK[d+"/"+ns[0]]="실장";RANK[d+"/"+ns[1]]="팀장"}}
+const RANK={"CS본부/천재민": "상무", "CS본부/한정선": "이사", "CS본부/조성환": "이사", "CS본부/이관배": "이사", "DS본부/김규표": "이사", "CS본부/장윤선": "팀장", "DS본부/이재희": "이사", "DS본부/이기혁": "이사", "CS본부/김동식": "이사", "CS본부/강종성": "팀장", "DS본부/황세준": "팀장", "BS본부/박준형": "팀장", "BS본부/김아리": "팀장", "CS본부/강상구": "팀장", "CS본부/황호연": "팀장", "CS본부/권형준": "팀장", "CS본부/최길환": "팀장", "CS본부/배주화": "팀장", "CS본부/김훈호": "팀장", "CS본부/김민지": "팀장", "CS본부/윤원섭": "팀장", "CS본부/양정모": "팀장", "DS본부/이혜림": "팀장", "DS본부/김동현": "팀장", "DS본부/도지연": "팀장", "DS본부/권자영": "팀장", "DS본부/정재원": "팀장", "DS본부/우명희": "팀장", "DS본부/이민서": "팀장", "DS본부/김재현": "팀장", "DS본부/이은린": "팀장", "DS본부/박영직": "팀장", "BS본부/김효식": "실장", "CS본부/지현": "팀장(대)", "DS본부/정지훈": "실장", "DS본부/박선화": "실장", "DS본부/윤대일": "실장", "DS본부/원기연": "실장", "DS본부/조인기": "실장", "DS본부/최민석": "실장", "DS본부/장하영": "실장", "DS본부/박중선": "실장"};
 const RANK_ORDER=["EMC","실장","팀장","매니저"];
 function rankOf(dept,name){if(dept==="EMC")return "EMC";const t=RANK[dept+"/"+name]||"매니저";return /실장|이사|상무/.test(t)?"실장":/팀장/.test(t)?"팀장":"매니저"}
 const OX=[{id:"O",t:"O"},{id:"X",t:"X"}];
@@ -284,6 +284,15 @@ const LAW={
  "G16":["법무부 가이드라인 4. 마. (2) 2)","","전자주주총회 사전 신청만으로 사전 의결권 행사가 철회된다고 보기는 어렵다. 처리 방법은 주주에게 미리 안내하고 반드시 안내한 대로 처리해야 한다."],
  "G17":["법무부 가이드라인 2. 마., 4. 바.","","통신장애 시 의장의 직권 연기·속행 규정은 개정 상법에서 제외되었다. 개회 직후 의장에게 연기·속행권을 위임하는 결의를 받거나 정관 또는 주주총회 운영규정에 근거를 두는 방법이 있다."],
  "G18":["법무부 가이드라인 2. 마. (2)","","주주 측 환경(기기·회선)에 기인한 장애는 회사가 책임지지 않으며, 교통장애로 현장에 출석하지 못한 것과 같이 결의의 하자가 되지 않는다는 점을 사전에 고지하도록 권고한다."],
+ "G20":["법무부 가이드라인 2. 나. (4)","","임의개최 대상회사의 이사회는 주주총회의 일시, 소집지, 목적사항과 함께 전자주주총회를 병행 개최한다는 뜻을 결의하고 이사회 의사록에 적어야 한다. 구체적인 운영 방식은 대표이사에게 위임할 수 있다."],
+ "G21":["법무부 가이드라인 2. 다. (2)","","운영규정은 이사회 결의로 정하되 세부 사항은 대표이사에게 위임할 수 있다. 통신장애 시 총회 연기·속행에 관한 사항은 주주총회 결의를 거쳐 정하는 것이 바람직하다."],
+ "G22":["법무부 가이드라인 2. 라. (1)","","관리기관의 과실로 주주권이 침해되면 회사도 사용자책임을 질 가능성이 있다. 위탁은 회사의 책임을 대체하지 않으며, 책임 분담은 위탁계약의 업무 범위와 서비스 수준으로 구체화한다."],
+ "G23":["법무부 가이드라인 3. 나. (4)","","적법하게 신청한 주주가 모두 전자출석할 수 있도록 용량을 확보하는 것이 원칙이다. 신청 단계에서 인원을 원천적으로 제한하는 것은 바람직하지 않다."],
+ "G24":["법무부 가이드라인 3. 나. (3)","","의결권 없는 주주도 총회에 참석해 질의·발언 등 허용된 범위에서 의사에 참여할 수 있다는 견해가 유력하므로, 의결권이 없다는 이유만으로 전자출석 신청을 거절할 때에는 신중해야 한다."],
+ "G25":["법무부 가이드라인 4. 라. (2)","","질의·발언 기회는 주식 수에 비례해 배분하기보다 주주별로 균등한 기본 기회를 보장하는 것이 바람직하다. 한 대리인이 여러 주주를 대리하는 경우 횟수와 시간 제한은 대리인(실제 참가자)을 기준으로 적용할 수 있다."],
+ "G26":["법무부 가이드라인 4. 마. (2)","","현장출석 주주와 전자출석 주주의 표결 방식은 다를 수 있고, 현장의 박수·거수 표결이 금지된다고 보기는 어렵다. 다만 표결 결과 안내는 양쪽에 차등 없이 제공해야 한다."],
+ "G27":["법무부 가이드라인 4. 사.","","중계는 의장, 현장 분위기, 의사진행 자료를 중심으로 하고, 질의·발언하는 주주의 모습은 본인이 명시적으로 원하지 않는 한 노출하지 않는 것이 바람직하다."],
+ "G28":["법무부 가이드라인 2. 바. (4)","","5년 보존 의무는 주주에게 교부한 주주총회 관련 서류에 한정된다. 그 밖의 개인정보는 처리 목적이 달성되면 지체 없이 파기하는 것이 원칙이다."],
  "G19":["법무부 가이드라인 1. 다.","","가이드라인은 법원을 구속하지 않으며, 준수했다는 사정이 당연한 면책 사유가 되지는 않는다. 다만 재량기각 여부와 이사의 주의의무 준수 여부를 판단할 때 주요 고려 요소가 될 수 있다."],
  "362":["상법 제362조","상법/제362조","총회의 소집은 상법에 다른 규정이 있는 경우 외에는 이사회가 결정한다."],
  "365":["상법 제365조","상법/제365조","정기총회는 매년 1회 일정한 시기에 소집해야 한다. 임시총회는 필요한 경우에 수시로 소집한다."],
@@ -677,7 +686,39 @@ const Q_EAGM=[
    {id:"c",t:"5년 보존, 3개월 비치"},{id:"d",t:"10년 보존, 6개월 비치"}],
   exp:"주주에게 교부한 주주총회 관련 서류는 열람할 수 있는 형태로 총회 종료일부터 5년간 보존하고, 3개월간 본점에 갖추어 두어 주주가 영업시간 안에 열람할 수 있게 해야 한다. 소집통지서, 소집공고문, 의결권 행사에 필요한 참고자료 등이 여기에 들어간다. 이는 의사록의 비치·열람 의무와는 별개다."},
  {id:"e40",n:40,type:"ox",text:"회사가 법무부 가이드라인을 그대로 따랐다면, 결의취소 소송이나 이사에 대한 손해배상 소송에서 당연히 면책된다.",answer:"X",law:["G19"],
-  exp:"가이드라인은 법무부의 해석을 담은 것으로 법원을 구속하지 않는다. 따랐다는 사정이 당연한 면책 사유가 되지는 않는다. 다만 법원이 결의취소 청구를 재량으로 기각할지, 이사가 주의의무를 다했는지를 판단할 때 주요한 고려 요소가 될 수 있다. 반대로 가이드라인을 따르지 않았다는 이유만으로 의무를 다하지 않았다고 보지도 않는다."}
+  exp:"가이드라인은 법무부의 해석을 담은 것으로 법원을 구속하지 않는다. 따랐다는 사정이 당연한 면책 사유가 되지는 않는다. 다만 법원이 결의취소 청구를 재량으로 기각할지, 이사가 주의의무를 다했는지를 판단할 때 주요한 고려 요소가 될 수 있다. 반대로 가이드라인을 따르지 않았다는 이유만으로 의무를 다하지 않았다고 보지도 않는다."},
+ {id:"e41",n:41,type:"mc",text:"임의개최 대상회사가 전자주주총회를 병행하려면 이사회에서 일시·소집지·목적사항 외에 무엇을 결의해야 하는가?",answer:"b",law:["E14-1","G20"],options:[
+   {id:"a",t:"관리기관의 이름"},{id:"b",t:"전자주주총회를 병행 개최한다는 뜻"},
+   {id:"c",t:"예상 전자출석 인원"},{id:"d",t:"질의 가능 횟수"}],
+  exp:"이사회는 전자주주총회를 병행 개최한다는 뜻을 결의하고 이사회 의사록에 적어야 한다. 관리기관 위탁 여부나 질의 횟수 같은 구체적인 운영 방식은 매번 이사회가 결의하지 않고 대표이사에게 위임할 수 있다."},
+ {id:"e42",n:42,type:"mc",text:"전자주주총회 운영규정은 원칙적으로 누가 정하는가?",answer:"b",law:["G21"],options:[
+   {id:"a",t:"대표이사 단독"},{id:"b",t:"이사회 결의"},{id:"c",t:"관리기관"},{id:"d",t:"법무부"}],
+  exp:"운영규정은 이사회 결의로 정하되 세부 사항은 대표이사에게 위임할 수 있다. 통신장애 시 총회 연기·속행에 관한 사항은 주주총회 결의를 거쳐 정하는 것이 바람직하다."},
+ {id:"e43",n:43,type:"ox",text:"관리기관의 과실로 로그인이나 실시간 표결에 장애가 생겨 주주권이 침해된 경우, 운영을 위탁한 회사는 책임을 지지 않는다.",answer:"X",law:["G22"],
+  exp:"회사도 사용자책임을 질 가능성이 있다. 위탁은 회사의 책임을 대신하지 않는다. 책임 분담은 위탁계약의 업무 범위와 서비스 수준으로 구체화한다."},
+ {id:"e44",n:44,type:"ox",text:"회사는 시스템 용량을 이유로 전자출석 사전 신청 가능 인원을 처음부터 일정 수로 제한하는 것이 바람직하다.",answer:"X",law:["G23"],
+  exp:"적법하게 신청한 주주가 모두 전자출석할 수 있도록 용량을 확보하는 것이 원칙이다. 신청 단계에서 인원을 원천적으로 제한하는 것은 바람직하지 않다."},
+ {id:"e45",n:45,type:"mc",text:"의결권이 없는 주식을 가진 주주가 전자출석을 사전 신청했다. 가이드라인의 입장은?",answer:"b",law:["G24"],options:[
+   {id:"a",t:"의결권이 없으므로 당연히 거절한다"},
+   {id:"b",t:"의결권이 없다는 이유만으로 거절할 때에는 신중해야 한다"},
+   {id:"c",t:"현장출석만 허용한다"},{id:"d",t:"이사회 승인을 받아야 한다"}],
+  exp:"의결권이 없어도 총회에 참석해 질의·발언 등 허용된 범위에서 의사에 참여할 수 있다는 견해가 유력하다. 그래서 의결권이 없다는 이유만으로 신청을 거절할 때에는 신중해야 한다."},
+ {id:"e46",n:46,type:"mc",text:"한 명의 대리인이 여러 주주를 대리해 전자출석했다. 질의·발언의 횟수와 시간 제한은 어떻게 적용할 수 있는가?",answer:"b",law:["G25"],options:[
+   {id:"a",t:"대리하는 주주 수만큼 곱해서 준다"},
+   {id:"b",t:"대리인, 즉 실제 참가자를 기준으로 적용할 수 있다"},
+   {id:"c",t:"대리인은 질의할 수 없다"},{id:"d",t:"주식 수에 비례해 준다"}],
+  exp:"제한을 주주별로 적용하면 소수의 대리인에게 시간이 몰려 다른 주주의 기회가 줄어들 수 있다. 그래서 대리인을 기준으로 적용할 수 있다. 다만 대리하는 주주들의 질의 내용이 실제로 다르면 추가 시간 등 보완 조치를 고려한다."},
+ {id:"e47",n:47,type:"ox",text:"질의·발언 시간은 주주가 가진 주식 수에 비례해 배분하는 것이 원칙이다.",answer:"X",law:["G25"],
+  exp:"주식 수에 비례해 배분하면 주주의 고유한 질의·발언 기회가 약해진다. 주주별로 균등한 기본 기회를 보장하는 것이 바람직하다."},
+ {id:"e48",n:48,type:"ox",text:"전자주주총회를 도입하면 현장주주총회에서 박수나 거수로 표결하는 방식은 허용되지 않는다.",answer:"X",law:["G26"],
+  exp:"현장은 박수·거수·투표용지, 전자출석은 시스템 입력처럼 표결 방식에 차이가 날 수 있고, 박수·거수가 아예 금지된다고 보기는 어렵다. 다만 표결 결과 안내는 현장출석 주주와 전자출석 주주에게 차등 없이 제공해야 한다."},
+ {id:"e49",n:49,type:"mc",text:"총회를 영상으로 중계할 때, 질의나 발언에 나선 주주의 모습은 어떻게 처리하는 것이 바람직한가?",answer:"b",law:["G27"],options:[
+   {id:"a",t:"항상 화면에 내보낸다"},
+   {id:"b",t:"본인이 명시적으로 원하지 않는 한 노출하지 않는다"},
+   {id:"c",t:"전자출석 주주만 내보낸다"},{id:"d",t:"의장이 그때그때 정한다"}],
+  exp:"중계는 의장, 현장 분위기, 의사진행 자료를 중심으로 한다. 주주의 초상권과 사생활을 침해하지 않도록 질의·발언하는 주주의 모습은 본인이 명시적으로 원하지 않는 한 노출하지 않는다."},
+ {id:"e50",n:50,type:"ox",text:"전자주주총회 기록의 5년 보존 의무가 있으므로, 회사는 시스템에서 처리된 접속기록과 본인확인 정보 등 모든 개인정보를 5년간 보관할 수 있다.",answer:"X",law:["E15-45","D42-9","G28"],
+  exp:"5년 보존 의무는 주주에게 교부한 주주총회 관련 서류에 한정된다. 접속기록, 본인확인 정보 같은 그 밖의 개인정보는 처리 목적이 달성되면 지체 없이 파기하는 것이 원칙이다."}
 ];
 /* 시험 목록: 새 시험은 여기에 문제 배열만 넣으면 된다 */
 const EXAMS={agm:{title:"주주총회 기초",minutes:60,q:Q_AGM},eagm:{title:"전자주주총회 기초",minutes:60,q:Q_EAGM}};
@@ -736,7 +777,7 @@ function sampleRecords(){
   const days=[8,9,10,11];
   for(const [dept,names] of Object.entries(ROSTER)){
     names.forEach((name,i)=>{
-      k++;if(k%4===0||name==="최유진"||name==="박준호")return; /* 일부는 미응시로 남긴다 */
+      k++;if(k%4===0)return; /* 일부는 미응시로 남긴다 */
       const skill=.5+r()*.48,answers={},matrix={};
       for(const q of Q){
         if(q.type==="matrix"){for(const it of q.items){const hard=["m7","m8","m10","m15"].includes(it.id)?.15:0;matrix[it.id]=r()<skill+.1-hard?it.a:(it.a==="보통"?"특별":"보통")}}
@@ -754,7 +795,7 @@ function sampleRecords(){
   setExam(cur);return out;
 }
 let SAMPLE=null;
-function allRecords(){const real=realRecords();if(!store.get("sample",true))return real;SAMPLE=SAMPLE||sampleRecords();const hid=store.get("hiddenSamples",[]);return real.concat(SAMPLE.filter(r=>!hid.includes(r.id)))}
+function allRecords(){return realRecords()}
 
 /* 응시 기록 삭제: 기록을 지우고, 그 사람이 다시 응시할 수 있게 한다 */
 function deleteRecords(ids){
@@ -823,8 +864,7 @@ function vStart(){
       ${Object.keys(ROSTER).map(d=>`<option ${d===S.dept?"selected":""}>${esc(d)}</option>`).join("")}</select></div>
     <div class="field"><label class="lb" for="selName">이름</label>
       <select class="sel" id="selName" data-ch="name" ${S.dept?"":"disabled"}><option value="">${S.dept?"이름을 선택하세요":"소속을 먼저 선택하세요"}</option>
-      ${names.map(n=>`<option ${n===S.name?"selected":""}>${esc(n)}</option>`).join("")}</select>
-      <p class="small" style="margin-top:6px">지금 보이는 이름은 샘플 명단입니다. 실제 직원 명단을 받으면 교체합니다.</p></div>
+      ${names.map(n=>`<option ${n===S.name?"selected":""}>${esc(n)}</option>`).join("")}</select></div>
     <div class="field"><span class="lb" id="lbExam">시험 선택</span>
       <div class="opts" role="radiogroup" aria-labelledby="lbExam">${EXAM_IDS.map(id=>{const e=EXAMS[id],ready=e.q.length>0;
         return `<button class="opt" role="radio" aria-checked="${S.exam===id}" data-act="pickExam" data-v="${id}" ${!S.name||!ready?"disabled":""}><span class="rd" aria-hidden="true"></span><span><b>${esc(e.title)}</b><br><span class="small">${ready?`${e.q.length}문항 · 제한 시간 ${e.minutes}분`:"문제 준비 중"}</span></span></button>`}).join("")}</div>
@@ -990,8 +1030,7 @@ function vAdmin(){
   return `<div class="wrap wide">
   <div class="tool"><div><h1 style="font-size:22px;font-weight:600">관리자: ${esc(CFG.round)} 테스트 결과</h1>
     <div class="tool" style="margin:6px 0"><select class="sel" id="aExam" data-ch="aExam" aria-label="시험 선택"><option value="all" ${S.aExam==="all"?"selected":""}>종합 (두 시험 합산)</option>${EXAM_IDS.map(id=>`<option value="${id}" ${id===S.aExam?"selected":""}>${esc(EXAMS[id].title)}</option>`).join("")}</select></div>
-    <p class="desc">데모에서는 이 브라우저에서 응시한 기록과 샘플 기록만 보입니다.</p></div><span class="sp"></span>
-    <label class="sw"><input type="checkbox" id="swSample" data-ch="sample" ${useSample?"checked":""}>샘플 기록 포함</label>
+    <p class="desc">데모에서는 이 브라우저에서 응시한 기록만 보입니다.</p></div><span class="sp"></span>
     <button class="btn out sm" data-act="dlCsv">엑셀용 CSV 내려받기</button>
     <button class="btn out sm" data-act="askReset">내 응시 기록 초기화</button></div>
   <div class="tabs" role="tablist">${tabs.map(([k,t])=>`<button role="tab" aria-selected="${S.tab===k}" data-act="tab" data-v="${k}">${t}</button>`).join("")}</div>
@@ -1234,7 +1273,7 @@ document.addEventListener("click",e=>{
   else if(a==="dlCsv"){try{const u=URL.createObjectURL(new Blob(["\ufeff"+csv()],{type:"text/csv;charset=utf-8"}));const l=document.createElement("a");l.href=u;l.download="agm-test-1-results.csv";document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),1000);toast("CSV 파일을 내려받았습니다")}catch(_){toast("내려받기에 실패했습니다")}}
   else if(a==="copyCsv"){const text=csv();
     (navigator.clipboard?navigator.clipboard.writeText(text):Promise.reject()).then(()=>toast("CSV를 복사했습니다. 엑셀에 붙여 넣으세요"),()=>openDlg(`<h2>CSV 복사</h2><p class="desc">자동 복사가 막혀 있습니다. 아래 내용을 직접 선택해 복사하세요.</p><textarea class="inp" style="height:220px;padding:10px" readonly>${esc(text)}</textarea><div class="dlg-f"><button class="btn" data-act="dlgClose">닫기</button></div>`,true))}
-  else if(a==="askReset"){openDlg(`<h2>내 응시 기록을 초기화할까요?</h2><p class="desc">이 브라우저에 저장된 응시 기록과 재응시 허용 설정을 모두 지웁니다. 샘플 기록은 그대로 남습니다. 되돌릴 수 없습니다.</p>
+  else if(a==="askReset"){openDlg(`<h2>내 응시 기록을 초기화할까요?</h2><p class="desc">이 브라우저에 저장된 응시 기록과 재응시 허용 설정을 모두 지웁니다. 되돌릴 수 없습니다.</p>
     <div class="dlg-f"><button class="btn out" data-act="dlgClose">취소</button><button class="btn" data-act="reset">초기화</button></div>`)}
   else if(a==="reset"){store.del("records");store.del("retake");store.del("session");SEL.clear();S.session=null;S.last=null;closeDlg();render();toast("응시 기록을 초기화했습니다")}
 });
