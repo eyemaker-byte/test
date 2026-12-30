@@ -7,8 +7,9 @@
 <meta name="theme-color" content="#16171b" media="(prefers-color-scheme: dark)">
 <meta name="color-scheme" content="light dark">
 <meta name="format-detection" content="telephone=no">
-<title>전자주총 1차 테스트 데모</title>
+<title>IR큐더스 전자주총 교육</title>
 <meta name="claude:search" content="IR큐더스 전자주총 직원 교육과 1차 테스트 페이지. 교육 모드에서는 교육 일시와 참석자를 정한 뒤 주주총회 교육 슬라이드를 넘기며 진행하고, 테스트 모드에서는 소속과 이름을 고른 뒤 주주총회 기초 또는 전자주주총회 기초 시험을 풀고 점수와 해설을 확인한다. 관리자 화면에서는 응시 현황, 응시 기록, 문항별 정답률, 조직별 결과를 본다. SEED Design을 입힌 화면으로 회색 바탕에 흰 카드, 파란색(#0071F3) 주요 단추를 쓰는 온라인 퀴즈, 시험, 사내 교육 페이지.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230071f3'/%3E%3Cpath d='M18 33.5l9.5 9.5L46 23.5' fill='none' stroke='%23fff' stroke-width='6.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <script>
 /* SEED 색 모드 연결: 뷰어가 붙이는 data-theme이 있으면 그 값을, 없으면 기기 설정을 따른다 */
@@ -96,7 +97,7 @@ button,select,a{touch-action:manipulation;-webkit-tap-highlight-color:transparen
 
 /* 상단 바 */
 .top{position:sticky;top:0;z-index:5;background:var(--surface);box-shadow:inset 0 -1px var(--rule)}
-.top-in{max-width:1080px;margin:0 auto;min-height:var(--top-h);padding:calc(8px + var(--safe-top)) max(var(--gutter),env(safe-area-inset-right)) 8px max(var(--gutter),env(safe-area-inset-left));display:flex;align-items:center;gap:12px}
+.top-in{max-width:var(--top-w,1080px);margin:0 auto;min-height:var(--top-h);padding:calc(8px + var(--safe-top)) max(var(--gutter),env(safe-area-inset-right)) 8px max(var(--gutter),env(safe-area-inset-left));display:flex;align-items:center;gap:12px}
 .brand{flex:0 1 auto;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:var(--seed-font-size-t5);line-height:24px;font-weight:var(--seed-font-weight-bold)}
 #topRight{flex:none}
 #topRight .tool{flex-wrap:nowrap}
@@ -133,6 +134,8 @@ select.sel:disabled,input.inp:disabled{background-color:var(--seed-color-bg-disa
 
 /* 버튼·배지·콜아웃은 SEED 레시피 클래스가 모양을 정한다. 여기서는 배치만 손본다 */
 .btn{font-family:inherit}
+.btn[data-danger]:not(:disabled){color:var(--bad)}
+.adm-h .btn[data-danger]{margin-left:12px}
 .badge{white-space:nowrap}
 .alert{display:block;font-size:var(--seed-font-size-t4);line-height:var(--seed-line-height-t5);color:var(--ink)}
 .alert>b{margin-right:.4em}
@@ -311,6 +314,8 @@ a.lw:hover{background:var(--seed-color-bg-transparent-pressed);color:var(--ink)}
 .snav{position:sticky;bottom:0;z-index:2;display:flex;gap:8px;align-items:center;padding:16px 24px;background:var(--surface);box-shadow:inset 0 1px var(--rule);border-radius:0 0 var(--seed-radius-r5) var(--seed-radius-r5)}
 /* 발표 모드: 화면 전체를 슬라이드로 쓰고 목차는 접는다. 글자 배율은 eduFit()이 .slide의 zoom으로 정한다 */
 html.presenting{overflow:hidden}
+html.presenting .top{visibility:hidden}   /* 발표 화면 뒤에 가려진 머리글 단추로 Tab이 가지 않게 */
+.edu:not(.present) [data-act=eduToc]{display:none}
 .edu.present{position:fixed;inset:0;z-index:50;max-width:none;margin:0;padding:var(--safe-top) 0 0;gap:0;grid-template-columns:300px minmax(0,1fr);grid-template-rows:minmax(0,1fr);align-items:stretch;background:var(--surface)}
 .edu.present.notoc{grid-template-columns:minmax(0,1fr)}
 .edu.present.notoc .toc{display:none}
@@ -376,6 +381,7 @@ html.presenting{overflow:hidden}
  .rev{padding:14px}.rev dl{grid-template-columns:1fr}.rev dt{margin-top:4px}
  .adm-h{padding:20px var(--gutter) 12px}
  .adm-h h1{font-size:var(--seed-font-size-t8);line-height:var(--seed-line-height-t8)}
+ .adm-h .btn[data-danger]{margin-left:0}   /* 휴대폰에서는 줄이 바뀌므로 왼쪽 끝에 맞춘다 */
  .tabs .seed-tabs__list{--tabs-list-padding-left:0px;--tabs-list-padding-right:0px}
  .tabs .seed-tabs__trigger{flex:1;padding-inline:var(--seed-dimension-x1)}
  .tabs .seed-tabs__trigger[aria-selected="true"]::after{left:var(--seed-dimension-x2);right:var(--seed-dimension-x2)}
@@ -399,10 +405,18 @@ html.presenting{overflow:hidden}
  .slide table{font-size:var(--seed-font-size-t4)}
  .slide .lead{font-size:var(--seed-font-size-t6);line-height:var(--seed-line-height-t7)}
  .bx b{font-size:var(--seed-font-size-t5)}.bx span{font-size:var(--seed-font-size-t4);line-height:var(--seed-line-height-t5)}
- .two{grid-template-columns:1fr}.tl{grid-template-columns:1fr 1fr}
+ .two{grid-template-columns:1fr}
+ /* 단계 흐름(①~⑥): 휴대폰에서는 세로로 한 단계씩 놓는다(가로 5~6칸은 글자가 한두 자씩 끊기고 좁은 화면에서는 옆으로 넘친다) */
+ .tl{grid-template-columns:1fr!important;gap:0}
+ .tl div{border-top:0;border-left:3px solid var(--seed-color-bg-brand-solid);padding:2px 0 14px 12px}
+ .tl div:last-child{padding-bottom:2px}
  .snav{padding:12px var(--gutter) calc(12px + env(safe-area-inset-bottom));flex-wrap:wrap;border-radius:0}
  .snav .small,.snav .sp{display:none}
  .snav .btn[data-xs]{height:var(--seed-dimension-x13);border-radius:var(--seed-radius-r3)}
+ /* 휴대폰: 목차를 접어 두고 "목차" 단추로 펼친다(슬라이드 제목이 화면 맨 위에서 시작하게) */
+ .edu:not(.present) [data-act=eduToc]{display:inline-flex}
+ .edu.notoc .toc{display:none}
+ .edu.notoc>.card+.card{border-top:0}
  .edu.present,.edu.present.notoc{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
  .edu.present.notoc{grid-template-rows:minmax(0,1fr)}
  .edu.present .toc{max-height:40vh;box-shadow:inset 0 -1px var(--rule)}
@@ -484,7 +498,9 @@ function openDlg(html,big){
   if(desc){desc.className=c.description;head.appendChild(desc)}
   if(!alert){if(rest.length)rest.forEach(e=>box.children[1].appendChild(e));else box.children[1].remove()}
   if(foot)Array.from(foot.childNodes).forEach(n=>box.lastElementChild.appendChild(n));else box.lastElementChild.remove();
-  $("#layer").appendChild(el);const b=$(".dlg button");if(b)b.focus();
+  /* 창을 닫으면 돌아갈 자리(창을 연 단추)를 적어 둔다. 처음 선택은 닫기·취소 쪽에 둔다(삭제 같은 단추가 먼저 선택되지 않게) */
+  el._fk=focusKey(document.activeElement)||FK;
+  $("#layer").appendChild(el);const b=$(".dlg [data-act=dlgClose]")||$(".dlg button");if(b)b.focus();
 }
 /* Claude 아티팩트 뷰어 안에서 열렸는지. 뷰어는 페이지가 시작하는 파일 내려받기를 막으므로, 그 안에서는 CSV를 내려받는 대신 복사하게 한다 */
 const IN_VIEWER=!!window.claude;
@@ -1092,7 +1108,10 @@ function grade(answers,matrix){
 
 /* ---------- 기록 ---------- */
 const isMain=r=>!r.kind;
-function rawRecords(){return store.get("records",[])}
+function rawRecords(){   /* 같은 응시(종류·소속·이름·시작 시각이 같은 기록)가 겹쳐 저장된 경우 하나만 센다 */
+  const a=store.get("records",[]);if(!Array.isArray(a))return [];const seen=new Set();
+  return a.filter(r=>{if(!r||r.start==null)return true;const k=(r.kind||"")+"|"+r.dept+"|"+r.name+"|"+r.start;if(seen.has(k))return false;seen.add(k);return true});
+}
 function realRecords(){return rawRecords().filter(isMain)}
 /* 오답 재응시: 본시험 기록(m)에 딸린 재응시 기록과 남은 오답 */
 function retriesOf(m){return rawRecords().filter(r=>r.kind==="retry"&&r.base===m.id).sort((a,b)=>a.round-b.round)}
@@ -1198,6 +1217,8 @@ function goAdmin(on){ADMIN=on;route()}
 
 function render(){
   const top=$("#topRight");
+  /* 머리글의 왼쪽·오른쪽 끝을 그 화면의 본문 카드 끝에 맞춘다 */
+  document.documentElement.style.setProperty("--top-w",((S.view==="admin"||S.view==="edu"||S.view==="eduRun")?(S.adminIn?(S.view==="eduRun"?1400:1080):420):720)+"px");
   top.innerHTML=S.view==="admin"?'<button class="btn out sm seed-action-button seed-action-button--variant_neutralWeak seed-action-button--size_small seed-action-button--layout_withText seed-action-button--size_small-layout_withText" data-act="toExam">처음으로</button>':(S.view==="home"?'<button class="btn ghost sm seed-action-button seed-action-button--variant_ghost seed-action-button--size_small seed-action-button--layout_withText seed-action-button--size_small-layout_withText" data-act="toAdmin">관리자</button>':S.view==="start"||S.view==="edu"?'<button class="btn out sm seed-action-button seed-action-button--variant_neutralWeak seed-action-button--size_small seed-action-button--layout_withText seed-action-button--size_small-layout_withText" data-act="home">처음으로</button>':S.view==="eduRun"?(S.adminIn?(E.preview?'<button class="btn out sm seed-action-button seed-action-button--variant_neutralWeak seed-action-button--size_small seed-action-button--layout_withText seed-action-button--size_small-layout_withText" data-act="eduPrevClose">미리 보기 닫기</button>':'<div class="tool"><button class="btn out sm seed-action-button seed-action-button--variant_neutralWeak seed-action-button--size_small seed-action-button--layout_withText seed-action-button--size_small-layout_withText" data-act="eduAtt">참석자</button><button class="btn sm seed-action-button seed-action-button--variant_brandSolid seed-action-button--size_small seed-action-button--layout_withText seed-action-button--size_small-layout_withText" data-act="askEduEnd">교육 종료</button></div>'):'<button class="btn out sm seed-action-button seed-action-button--variant_neutralWeak seed-action-button--size_small seed-action-button--layout_withText seed-action-button--size_small-layout_withText" data-act="home">처음으로</button>'):(S.view==="quiz"?'<div class="tool quiz-top"><button class="btn ghost sm seed-action-button seed-action-button--variant_ghost seed-action-button--size_small seed-action-button--layout_withText seed-action-button--size_small-layout_withText" data-act="askQuit">응시 그만두기</button><button class="btn sm seed-action-button seed-action-button--variant_brandSolid seed-action-button--size_small seed-action-button--layout_withText seed-action-button--size_small-layout_withText" data-act="askSubmit">제출</button></div>':""));
   const app=$("#app");
   if(S.view==="home")app.innerHTML=vHome();
@@ -1902,7 +1923,7 @@ function eduStep(d){
 function eduMove(d){const s=eduStep(d);if(s)eduGo(s.ch,s.si)}
 /* 발표 모드: 목차를 접고 슬라이드를 화면 크기에 맞춰 키운다. 전체 화면을 쓸 수 없는 곳에서는 창 안에서만 채운다 */
 function presentSet(on,quiet){
-  E.present=!!on;if(!on){E.tocOpen=false;E.fs=false}
+  E.present=!!on;if(!on){E.tocOpen=false;E.fs=false}else{FK=null;KBNAV=false}   /* 켠 뒤에는 켜는 단추에 초점을 남기지 않는다: Space·Enter가 발표를 끄지 않게 */
   const de=document.documentElement;de.classList.toggle("presenting",E.present);
   try{
     if(on){if(!document.fullscreenElement&&de.requestFullscreen){const p=de.requestFullscreen();if(p&&p.catch)p.catch(()=>{})}}
@@ -1941,10 +1962,10 @@ function vEduRun(){
     ${pick==null?'<p class="small">보기를 누르면 정답과 풀이가 나옵니다.</p>':`<div class="kp"><b>${pick===s.quiz.answer?"정답입니다":"정답은 「"+esc(s.quiz.options[s.quiz.answer])+"」입니다"}</b><br>${esc(s.quiz.exp)}</div>`}`:s.h;
   const pv=eduStep(-1),nx=eduStep(1),more=c.chapters.slice(ci+1).some(x=>!x.slides.length);
   const hint=nx?(nx.cross?`다음은 ${nx.no}챕터 「${esc(nx.title)}」입니다`:(E.present?"← → 키로 넘기고 Esc 키로 발표 모드를 끝냅니다":"키보드 ← → 로도 넘길 수 있습니다")):(more?"마지막 장입니다. 다음 챕터는 준비 중입니다":"마지막 장입니다");
-  return `<div class="edu${E.present?" present":""}${E.present&&!E.tocOpen?" notoc":""}">${toc}<div class="card" id="slideCard">
+  return `<div class="edu${E.present?" present":""}${E.tocOpen?"":" notoc"}">${toc}<div class="card" id="slideCard">
     <div class="stage" id="stage"><div class="slide"><div class="chips"><span class="badge seed-badge__root seed-badge__root--size_large seed-badge__root--variant_outline seed-badge__root--tone_neutral seed-badge__root--tone_neutral-variant_outline">${ci+1}챕터 · ${esc(ch.title)}</span><span class="badge mut seed-badge__root seed-badge__root--size_large seed-badge__root--variant_weak seed-badge__root--tone_neutral seed-badge__root--tone_neutral-variant_weak">${E.si+1} / ${ch.slides.length}</span></div><h2>${esc(s.t)}</h2>${body}</div></div>
     <div class="snav"><button class="btn out seed-action-button seed-action-button--variant_neutralWeak seed-action-button--size_medium seed-action-button--layout_withText seed-action-button--size_medium-layout_withText" data-act="eduPrev" ${pv?"":"disabled"}>${pv&&pv.cross?"이전 챕터":"이전"}</button><button class="btn seed-action-button seed-action-button--variant_brandSolid seed-action-button--size_medium seed-action-button--layout_withText seed-action-button--size_medium-layout_withText" data-act="eduNext" ${nx?"":"disabled"}>${nx&&nx.cross?"다음 챕터":"다음"}</button>
-      <span class="small">${hint}</span><span class="sp"></span>${E.present?`<button class="btn out sm seed-action-button seed-action-button--variant_neutralWeak seed-action-button--size_small seed-action-button--layout_withText seed-action-button--size_small-layout_withText" data-act="eduToc" data-xs aria-expanded="${E.tocOpen}">목차</button>`:""}<button class="btn out sm seed-action-button seed-action-button--variant_neutralWeak seed-action-button--size_small seed-action-button--layout_withText seed-action-button--size_small-layout_withText" data-act="eduFull" data-xs>${E.present?"발표 끝내기":"발표 모드"}</button></div></div></div>`;
+      <span class="small">${hint}</span><span class="sp"></span><button class="btn out sm seed-action-button seed-action-button--variant_neutralWeak seed-action-button--size_small seed-action-button--layout_withText seed-action-button--size_small-layout_withText" data-act="eduToc" data-xs aria-expanded="${E.tocOpen}">목차</button><button class="btn out sm seed-action-button seed-action-button--variant_neutralWeak seed-action-button--size_small seed-action-button--layout_withText seed-action-button--size_small-layout_withText" data-act="eduFull" data-xs>${E.present?"발표 끝내기":"발표 모드"}</button></div></div></div>`;
 }
 function vStart(){
   const st=canStart();
@@ -1993,7 +2014,7 @@ function newSession(retry){
   return {exam:EXAM,dept:S.dept,name:S.name,start:now,endAt:now+EXAMS[EXAM].minutes*60000,order,opt,mOrder:shuffle(MX.map(m=>m.id)),answers:{},matrix:{},qi:0};
 }
 function answered(ses,qid){const a=ses.answers[qid];return QM[qid].type==="matrix"?ses.mOrder.every(id=>ses.matrix[id]):(QM[qid].type==="select"?!!a&&partsOf(QM[qid]).every(p=>a[p.id]):Array.isArray(a)?a.length>0:a!=null)}
-function saveSes(){S.session.qi=S.qi;store.set("session",S.session)}
+function saveSes(){S.session.qi=S.qi;S.session.rev=(S.session.rev||0)+1;store.set("session",S.session)}   /* rev: 저장할 때마다 1씩 늘린다(다른 창이 더 새 내용을 저장했는지 가리는 데 쓴다) */
 function vQuiz(){
   const ses=S.session,qid=ses.order[S.qi],q=QM[qid],n=ses.order.length;
   const done=ses.order.filter(id=>answered(ses,id)).length;
@@ -2034,7 +2055,7 @@ function vQuiz(){
   </div>`;
 }
 function startTick(){
-  const f=()=>{const el=$("#timer");if(!S.session)return;const left=Math.max(0,Math.round((S.session.endAt-Date.now())/1000));
+  const f=()=>{const el=$("#timer");if(!S.session)return;if(!sessionLive()){sessionGone();return}const left=Math.max(0,Math.round((S.session.endAt-Date.now())/1000));
     if(el){el.textContent=`남은 시간 ${pad(Math.floor(left/60))}:${pad(left%60)}`;el.classList.toggle("low",left<=120)}
     timeWarn(left);
     if(left<=0){clearInterval(tick);tick=null;closeDlg();submit(true)}};
@@ -2063,7 +2084,12 @@ function timeWarn(left){
   if(hit)toast(`남은 시간 ${hit/60}분입니다`);
 }
 function submit(auto){
-  const ses=S.session;if(!ses)return;setExam(ses.exam||"agm");
+  const ses=S.session;if(!ses)return;
+  if(!sessionLive()){sessionGone();return}   /* 다른 창에서 이미 제출했거나 그만둔 시험은 다시 제출하지 않는다(기록이 두 번 생기지 않게) */
+  sessionSync();   /* 다른 창에서 고른 답이 더 있으면 받아 온 뒤 채점한다 */
+  const dup=rawRecords().find(r=>r.dept===ses.dept&&r.name===ses.name&&r.start===ses.start);
+  if(dup){store.del("session");S.session=null;S.last=dup;S.view="result";clearInterval(tick);tick=null;closeDlg();render();toast("다른 창에서 제출되었습니다");return}
+  setExam(ses.exam||"agm");
   const end=Math.min(Date.now(),ses.endAt);
   if(ses.retry){
     const qids=ses.order.filter(id=>QM[id].type!=="matrix"),mitems=ses.mOrder.slice();
@@ -2166,12 +2192,16 @@ function vAdmin(){
   return `<div class="wrap wide">
   <div class="card adm"><div class="tool adm-h"><div><h1>관리자: ${esc(CFG.round)} 테스트 결과</h1>
     <div class="tool" style="margin:6px 0"><select class="sel" id="aExam" data-ch="aExam" aria-label="시험 선택"><option value="all" ${S.aExam==="all"?"selected":""}>종합 (두 시험 합산)</option>${EXAM_IDS.map(id=>`<option value="${id}" ${id===S.aExam?"selected":""}>${esc(EXAMS[id].title)}</option>`).join("")}</select><select class="sel" id="aRound" data-ch="aRound" aria-label="회차 선택"><option value="0" ${rn?"":"selected"}>최초 응시</option>${Array.from({length:mr},(_,i)=>`<option value="${i+1}" ${rn===i+1?"selected":""}>오답 재응시 ${i+1}회차</option>`).join("")}</select></div>
-    <p class="desc">데모에서는 이 브라우저에서 응시한 기록만 보입니다.</p></div><span class="sp"></span>
+    <p class="desc">이 브라우저에서 응시한 기록만 보입니다.</p></div><span class="sp"></span>
     <button class="btn out sm seed-action-button seed-action-button--variant_neutralWeak seed-action-button--size_small seed-action-button--layout_withText seed-action-button--size_small-layout_withText" data-act="dlCsv">${IN_VIEWER?"엑셀용 CSV 복사":"엑셀용 CSV 내려받기"}</button>
-    <button class="btn out sm seed-action-button seed-action-button--variant_neutralWeak seed-action-button--size_small seed-action-button--layout_withText seed-action-button--size_small-layout_withText" data-act="askReset">내 응시 기록 초기화</button></div>
+    <button class="btn out sm seed-action-button seed-action-button--variant_neutralWeak seed-action-button--size_small seed-action-button--layout_withText seed-action-button--size_small-layout_withText" data-act="askReset" data-danger>내 응시 기록 초기화</button></div>
   <div class="tabs seed-tabs__root seed-tabs__root--triggerLayout_hug seed-tabs__root--contentLayout_hug seed-tabs__root--size_medium seed-tabs__root--tone_layer seed-tabs__root--stickyList_false seed-tabs__root--extendSafeAreaX_false"><div class="seed-tabs__list seed-tabs__list--triggerLayout_hug seed-tabs__list--contentLayout_hug seed-tabs__list--size_medium seed-tabs__list--tone_layer seed-tabs__list--stickyList_false seed-tabs__list--extendSafeAreaX_false" role="tablist">${tabs.map(([k,t])=>`<button type="button" class="seed-tabs__trigger seed-tabs__trigger--triggerLayout_hug seed-tabs__trigger--contentLayout_hug seed-tabs__trigger--size_medium seed-tabs__trigger--tone_layer seed-tabs__trigger--stickyList_false seed-tabs__trigger--extendSafeAreaX_false" role="tab" aria-selected="${S.tab===k}" data-act="tab" data-v="${k}">${t}</button>`).join("")}</div></div></div>
   ${body}</div>`;
 }
+/* 휴대폰 폭인가. 관리자 기록 표는 휴대폰에서 점수·결과가 옆으로 밀지 않아도 보이도록 열 순서를 바꾼다(PC의 순서는 그대로) */
+const MQ_M=window.matchMedia?window.matchMedia("(max-width:640px)"):null;
+function isMobile(){return !!(MQ_M&&MQ_M.matches)}
+if(MQ_M){const on=()=>{if(S.view==="admin"&&S.adminIn&&!document.querySelector(".ov"))render()};try{MQ_M.addEventListener("change",on)}catch(_){try{MQ_M.addListener(on)}catch(e){}}}
 /* ---------- 회차별 조회: 오답 재응시 n회차 기록만 본다 (S.aRound 0은 최초 응시) ---------- */
 const inExam=r=>S.aExam==="all"||exOf(r)===S.aExam;
 const cntOf=x=>x.qids.length+x.mitems.length;
@@ -2202,14 +2232,18 @@ function rRecords(n){
   if(S.fDept)list=list.filter(r=>r.dept===S.fDept);
   if(S.fText)list=list.filter(r=>r.name.includes(S.fText));
   const ex=S.aExam==="all";
+  /* 열: 소속, 이름, 직급, 시작, 제출, 소요 시간, 다시 푼 문항, 정답, 정답률, 남은 오답, 표시. 종합에서는 시험 열이 붙는다 */
+  const ord=(a,x)=>isMobile()?[0,1,8,9].map(i=>a[i]).concat(ex?[x]:[],[7,6,2,3,4,5,10].map(i=>a[i])):(ex?[x]:[]).concat(a);
+  const head=ord([`<th>소속</th>`,`<th>이름</th>`,`<th>직급</th>`,`<th>시작</th>`,`<th>제출</th>`,`<th>소요 시간</th>`,`<th>다시 푼 문항</th>`,`<th>정답</th>`,`<th><button class="thb" data-act="sortScore" aria-label="정답률로 정렬">정답률 ${S.sort==="asc"?"▲":S.sort==="desc"?"▼":"↕"}</button></th>`,`<th>남은 오답</th>`,`<th></th>`],`<th>시험</th>`).join("");
+  const row=r=>ord([`<td>${esc(r.dept)}</td>`,`<td><b>${esc(r.name)}</b></td>`,`<td>${esc(rankOf(r.dept,r.name))}</td>`,`<td>${fmtDT(r.start)}</td>`,`<td>${fmtDT(r.end)}</td>`,`<td>${fmtDur(r.dur)}</td>`,`<td>${r.total}개</td>`,`<td>${r.correct}개</td>`,`<td><b>${pct(r.correct,r.total)}</b></td>`,
+    `<td>${cntOf(r.remain)?cntOf(r.remain)+"개":'<span class="badge ok seed-badge__root seed-badge__root--size_large seed-badge__root--variant_weak seed-badge__root--tone_positive seed-badge__root--tone_positive-variant_weak">없음</span>'}</td>`,`<td>${r.auto?'<span class="badge mut seed-badge__root seed-badge__root--size_large seed-badge__root--variant_weak seed-badge__root--tone_neutral seed-badge__root--tone_neutral-variant_weak">시간 종료</span>':""}</td>`],`<td>${esc(EXAMS[exOf(r)].title)}</td>`).join("");
   return `<div class="card"><div class="card-h"><h2>오답 재응시 ${n}회차 기록</h2><p class="desc">행을 누르면 이 회차에 다시 푼 문항의 답과 채점 결과를 봅니다. 정답률 제목을 누르면 높은 순, 낮은 순, 최근 순으로 바뀝니다. 기록 삭제는 회차를 최초 응시로 바꾼 뒤 할 수 있고, 최초 응시 기록을 지우면 딸린 재응시 기록도 함께 지워집니다.</p></div>
   <div class="card-c"><div class="tool">
     <select class="sel" id="fDept" data-ch="fDept" aria-label="소속 필터"><option value="">전체 소속</option>${Object.keys(ROSTER).map(d=>`<option ${d===S.fDept?"selected":""}>${esc(d)}</option>`).join("")}</select>
     <input class="inp" id="fText" data-in="fText" placeholder="이름 검색" value="${esc(S.fText)}" aria-label="이름 검색">
     <span class="small">${list.length}건</span></div>
-  <div class="tw"><table><thead><tr>${ex?"<th>시험</th>":""}<th>소속</th><th>이름</th><th>직급</th><th>시작</th><th>제출</th><th>소요 시간</th><th>다시 푼 문항</th><th>정답</th><th><button class="thb" data-act="sortScore" aria-label="정답률로 정렬">정답률 ${S.sort==="asc"?"▲":S.sort==="desc"?"▼":"↕"}</button></th><th>남은 오답</th><th></th></tr></thead><tbody>
-  ${list.length?list.map(r=>`<tr class="click" data-act="rdetail" data-id="${esc(r.id)}" tabindex="0">${ex?`<td>${esc(EXAMS[exOf(r)].title)}</td>`:""}<td>${esc(r.dept)}</td><td><b>${esc(r.name)}</b></td><td>${esc(rankOf(r.dept,r.name))}</td><td>${fmtDT(r.start)}</td><td>${fmtDT(r.end)}</td><td>${fmtDur(r.dur)}</td><td>${r.total}개</td><td>${r.correct}개</td><td><b>${pct(r.correct,r.total)}</b></td>
-    <td>${cntOf(r.remain)?cntOf(r.remain)+"개":'<span class="badge ok seed-badge__root seed-badge__root--size_large seed-badge__root--variant_weak seed-badge__root--tone_positive seed-badge__root--tone_positive-variant_weak">없음</span>'}</td><td>${r.auto?'<span class="badge mut seed-badge__root seed-badge__root--size_large seed-badge__root--variant_weak seed-badge__root--tone_neutral seed-badge__root--tone_neutral-variant_weak">시간 종료</span>':""}</td></tr>`).join(""):`<tr><td colspan="12" class="small">오답 재응시 ${n}회차 기록이 없습니다.</td></tr>`}
+  <div class="tw"><table><thead><tr>${head}</tr></thead><tbody>
+  ${list.length?list.map(r=>`<tr class="click" data-act="rdetail" data-id="${esc(r.id)}" tabindex="0">${row(r)}</tr>`).join(""):`<tr><td colspan="12" class="small">오답 재응시 ${n}회차 기록이 없습니다.</td></tr>`}
   </tbody></table></div></div></div>`;
 }
 function rItems(n){
@@ -2260,15 +2294,18 @@ function aRecords(recs){
   if(S.fDept)list=list.filter(r=>r.dept===S.fDept);
   if(S.fText)list=list.filter(r=>r.name.includes(S.fText));
   const rt=store.get("retake",{});
+  const ord=a=>isMobile()?[0,1,2,7,8,10,9,3,4,5,6,11].map(i=>a[i]):a;
+  const head=ord([`<th><span class="small">선택</span></th>`,`<th>소속</th>`,`<th>이름</th>`,`<th>회차</th>`,`<th>시작</th>`,`<th>제출</th>`,`<th>소요 시간</th>`,`<th><button class="thb" data-act="sortScore" aria-label="점수로 정렬">점수 ${S.sort==="asc"?"▲":S.sort==="desc"?"▼":"↕"}</button></th>`,`<th>결과</th>`,`<th>오답 재응시</th>`,`<th>남은 오답</th>`,`<th></th>`]).join("");
+  const row=r=>{const c=chain(r);return ord([`<td data-act="sel" data-id="${esc(r.id)}" style="cursor:default">${checkBox(`aria-label="${esc(r.name)} 기록 선택"`,SEL.has(r.id))}</td>`,`<td>${esc(r.dept)}</td>`,`<td><b>${esc(r.name)}</b></td>`,`<td>${r.attempt}회차</td>`,`<td>${fmtDT(r.start)}</td>`,`<td>${fmtDT(r.end)}</td>`,`<td>${fmtDur(r.dur)}</td>`,`<td><b>${r.score}</b></td>`,
+    `<td><span class="${bdg(r.pass?"ok":"bad")}">${r.pass?"합격":"불합격"}</span></td>`,`<td>${c.rs.length?c.rs.length+"회":'<span class="small">-</span>'}</td>`,`<td>${c.left?c.left+"개":'<span class="badge ok seed-badge__root seed-badge__root--size_large seed-badge__root--variant_weak seed-badge__root--tone_positive seed-badge__root--tone_positive-variant_weak">없음</span>'}</td>`,`<td>${r.sample?'<span class="badge mut seed-badge__root seed-badge__root--size_large seed-badge__root--variant_weak seed-badge__root--tone_neutral seed-badge__root--tone_neutral-variant_weak">샘플</span>':""}${r.auto?'<span class="badge mut seed-badge__root seed-badge__root--size_large seed-badge__root--variant_weak seed-badge__root--tone_neutral seed-badge__root--tone_neutral-variant_weak">시간 종료</span>':""}${rt[rk(exOf(r),r.dept,r.name)]?'<span class="badge seed-badge__root seed-badge__root--size_large seed-badge__root--variant_outline seed-badge__root--tone_neutral seed-badge__root--tone_neutral-variant_outline">재응시 허용됨</span>':""}</td>`]).join("")};
   return `<div class="card"><div class="card-h"><h2>응시 기록</h2><p class="desc">행을 누르면 문항별 답과 채점 결과를 봅니다. 점수 제목을 누르면 높은 순, 낮은 순, 최근 순으로 바뀝니다.</p></div>
   <div class="card-c"><div class="tool">
     <select class="sel" id="fDept" data-ch="fDept" aria-label="소속 필터"><option value="">전체 소속</option>${Object.keys(ROSTER).map(d=>`<option ${d===S.fDept?"selected":""}>${esc(d)}</option>`).join("")}</select>
     <input class="inp" id="fText" data-in="fText" placeholder="이름 검색" value="${esc(S.fText)}" aria-label="이름 검색">
     <span class="small">${list.length}건</span><span class="sp"></span>
-    <button class="btn out sm seed-action-button seed-action-button--variant_neutralWeak seed-action-button--size_small seed-action-button--layout_withText seed-action-button--size_small-layout_withText" data-act="askDelSel" ${SEL.size?"":"disabled"}>선택한 기록 삭제${SEL.size?` (${SEL.size})`:""}</button></div>
-  <div class="tw"><table><thead><tr><th><span class="small">선택</span></th><th>소속</th><th>이름</th><th>회차</th><th>시작</th><th>제출</th><th>소요 시간</th><th><button class="thb" data-act="sortScore" aria-label="점수로 정렬">점수 ${S.sort==="asc"?"▲":S.sort==="desc"?"▼":"↕"}</button></th><th>결과</th><th>오답 재응시</th><th>남은 오답</th><th></th></tr></thead><tbody>
-  ${list.length?list.map(r=>`<tr class="click" data-act="detail" data-id="${esc(r.id)}" tabindex="0"><td data-act="sel" data-id="${esc(r.id)}" style="cursor:default">${checkBox(`aria-label="${esc(r.name)} 기록 선택"`,SEL.has(r.id))}</td><td>${esc(r.dept)}</td><td><b>${esc(r.name)}</b></td><td>${r.attempt}회차</td><td>${fmtDT(r.start)}</td><td>${fmtDT(r.end)}</td><td>${fmtDur(r.dur)}</td><td><b>${r.score}</b></td>
-    <td><span class="${bdg(r.pass?"ok":"bad")}">${r.pass?"합격":"불합격"}</span></td>${(c=>`<td>${c.rs.length?c.rs.length+"회":'<span class="small">-</span>'}</td><td>${c.left?c.left+"개":'<span class="badge ok seed-badge__root seed-badge__root--size_large seed-badge__root--variant_weak seed-badge__root--tone_positive seed-badge__root--tone_positive-variant_weak">없음</span>'}</td>`)(chain(r))}<td>${r.sample?'<span class="badge mut seed-badge__root seed-badge__root--size_large seed-badge__root--variant_weak seed-badge__root--tone_neutral seed-badge__root--tone_neutral-variant_weak">샘플</span>':""}${r.auto?'<span class="badge mut seed-badge__root seed-badge__root--size_large seed-badge__root--variant_weak seed-badge__root--tone_neutral seed-badge__root--tone_neutral-variant_weak">시간 종료</span>':""}${rt[rk(exOf(r),r.dept,r.name)]?'<span class="badge seed-badge__root seed-badge__root--size_large seed-badge__root--variant_outline seed-badge__root--tone_neutral seed-badge__root--tone_neutral-variant_outline">재응시 허용됨</span>':""}</td></tr>`).join(""):'<tr><td colspan="12" class="small">조건에 맞는 기록이 없습니다.</td></tr>'}
+    <button class="btn out sm seed-action-button seed-action-button--variant_neutralWeak seed-action-button--size_small seed-action-button--layout_withText seed-action-button--size_small-layout_withText" data-act="askDelSel" data-danger ${SEL.size?"":"disabled"}>선택한 기록 삭제${SEL.size?` (${SEL.size})`:""}</button></div>
+  <div class="tw"><table><thead><tr>${head}</tr></thead><tbody>
+  ${list.length?list.map(r=>`<tr class="click" data-act="detail" data-id="${esc(r.id)}" tabindex="0">${row(r)}</tr>`).join(""):'<tr><td colspan="12" class="small">조건에 맞는 기록이 없습니다.</td></tr>'}
   </tbody></table></div></div></div>`;
 }
 /* ---------- 종합: 두 시험을 사람 기준으로 합친다 (시험별 최근 회차, 종합 점수는 두 점수의 평균) ---------- */
@@ -2302,13 +2339,16 @@ function allRecordsView(){
   const v=p=>p.total==null?-1:p.total;
   ps.sort((x,y)=>S.sort==="asc"?(x.total==null)-(y.total==null)||v(x)-v(y):v(y)-v(x));
   const sc=r=>r?`<b>${r.score}</b> <span class="${bdg(r.pass?"ok":"bad")}">${r.pass?"합격":"불합격"}</span>`:'<span class="small">미응시</span>';
+  const ord=a=>isMobile()?[0,1,5,6,3,4,7,2].map(i=>a[i]):a;
+  const head=ord([`<th>소속</th>`,`<th>이름</th>`,`<th>직급</th>`,`<th>${esc(T_A())}</th>`,`<th>${esc(T_E())}</th>`,`<th><button class="thb" data-act="sortScore" aria-label="종합 점수로 정렬">종합 점수 ${S.sort==="asc"?"▲":"▼"}</button></th>`,`<th>종합 결과</th>`,`<th>남은 오답</th>`]).join("");
+  const row=p=>ord([`<td>${esc(p.d)}</td>`,`<td><b>${esc(p.n)}</b></td>`,`<td>${esc(p.k)}</td>`,`<td>${sc(p.a)}</td>`,`<td>${sc(p.e)}</td>`,`<td>${p.total==null?'<span class="small">-</span>':"<b>"+p.total+"</b>"}</td>`,`<td>${p.total==null?'<span class="badge mut seed-badge__root seed-badge__root--size_large seed-badge__root--variant_weak seed-badge__root--tone_neutral seed-badge__root--tone_neutral-variant_weak">미완료</span>':`<span class="${bdg(p.pass?"ok":"bad")}">${p.pass?"모두 합격":"불합격 있음"}</span>`}</td>`,`<td>${(n=>n?n+"개":'<span class="badge ok seed-badge__root seed-badge__root--size_large seed-badge__root--variant_weak seed-badge__root--tone_positive seed-badge__root--tone_positive-variant_weak">없음</span>')((p.a?chain(p.a).left:0)+(p.e?chain(p.e).left:0))}</td>`]).join("");
   return `<div class="card"><div class="card-h"><h2>종합 응시 기록</h2><p class="desc">한 사람을 한 줄로 보여 줍니다. ${ALL_NOTE} 문항별 답을 보거나 기록을 삭제하려면 위에서 시험을 선택하세요.</p></div>
   <div class="card-c"><div class="tool">
     <select class="sel" id="fDept" data-ch="fDept" aria-label="소속 필터"><option value="">전체 소속</option>${Object.keys(ROSTER).map(d=>`<option ${d===S.fDept?"selected":""}>${esc(d)}</option>`).join("")}</select>
     <input class="inp" id="fText" data-in="fText" placeholder="이름 검색" value="${esc(S.fText)}" aria-label="이름 검색">
     <span class="small">${ps.length}명</span></div>
-  <div class="tw"><table><thead><tr><th>소속</th><th>이름</th><th>직급</th><th>${esc(T_A())}</th><th>${esc(T_E())}</th><th><button class="thb" data-act="sortScore" aria-label="종합 점수로 정렬">종합 점수 ${S.sort==="asc"?"▲":"▼"}</button></th><th>종합 결과</th><th>남은 오답</th></tr></thead><tbody>
-  ${ps.length?ps.map(p=>`<tr><td>${esc(p.d)}</td><td><b>${esc(p.n)}</b></td><td>${esc(p.k)}</td><td>${sc(p.a)}</td><td>${sc(p.e)}</td><td>${p.total==null?'<span class="small">-</span>':"<b>"+p.total+"</b>"}</td><td>${p.total==null?'<span class="badge mut seed-badge__root seed-badge__root--size_large seed-badge__root--variant_weak seed-badge__root--tone_neutral seed-badge__root--tone_neutral-variant_weak">미완료</span>':`<span class="${bdg(p.pass?"ok":"bad")}">${p.pass?"모두 합격":"불합격 있음"}</span>`}</td><td>${(n=>n?n+"개":'<span class="badge ok seed-badge__root seed-badge__root--size_large seed-badge__root--variant_weak seed-badge__root--tone_positive seed-badge__root--tone_positive-variant_weak">없음</span>')((p.a?chain(p.a).left:0)+(p.e?chain(p.e).left:0))}</td></tr>`).join(""):'<tr><td colspan="8" class="small">조건에 맞는 기록이 없습니다.</td></tr>'}
+  <div class="tw"><table><thead><tr>${head}</tr></thead><tbody>
+  ${ps.length?ps.map(p=>`<tr>${row(p)}</tr>`).join(""):'<tr><td colspan="8" class="small">조건에 맞는 기록이 없습니다.</td></tr>'}
   </tbody></table></div></div></div>`;
 }
 function allOrg(){
@@ -2383,19 +2423,20 @@ function csv(){
 }
 
 /* ---------- 대화상자 ---------- */
-function closeDlg(){document.querySelectorAll(".ov").forEach(o=>o.remove())}
+function closeDlg(){const o=[...document.querySelectorAll(".ov")];if(!o.length)return;const k=o[0]._fk;o.forEach(x=>x.remove());if(k)DLG_FK=k}
 
 /* ---------- 이벤트 ---------- */
 document.addEventListener("change",e=>{
   const k=e.target.dataset.ch;if(!k)return;
   if(k==="dept"){S.dept=e.target.value;S.name="";S.exam="";render()}
   else if(k==="name"){S.name=e.target.value;S.exam="";render()}
-  else if(k==="part"){const ses=S.session;if(!ses)return;const id=ses.order[S.qi],cur=Object.assign({},ses.answers[id]||{});if(e.target.value)cur[e.target.dataset.p]=e.target.value;else delete cur[e.target.dataset.p];ses.answers[id]=cur;saveSes();const y=window.scrollY,fid=e.target.id;$("#app").innerHTML=vQuiz();startTick();window.scrollTo(0,y);const el=document.getElementById(fid);if(el)el.focus()}
+  else if(k==="part"){const ses=S.session;if(!ses)return;if(!sessionLive()){sessionGone();return}sessionSync();const id=ses.order[S.qi],cur=Object.assign({},ses.answers[id]||{});if(e.target.value)cur[e.target.dataset.p]=e.target.value;else delete cur[e.target.dataset.p];ses.answers[id]=cur;saveSes();const y=window.scrollY,fid=e.target.id;$("#app").innerHTML=vQuiz();startTick();window.scrollTo(0,y);const el=document.getElementById(fid);if(el)el.focus()}
   else if(k==="aExam"){S.aExam=e.target.value;SEL.clear();render()}
   else if(k==="aRound"){S.aRound=+e.target.value;S.sort="";SEL.clear();render()}
   else if(k==="sample"){store.set("sample",e.target.checked);render()}
   else if(k==="fDept"){S.fDept=e.target.value;render()}
-  else if(k==="eAt"){E.at=e.target.value;const y=window.scrollY;render();window.scrollTo(0,y)}
+  else if(k==="eAt"){E.at=e.target.value;if(!E.at){E.at=nowLocal();e.target.value=E.at}   /* 날짜 칸은 다시 그리지 않고 아래 안내와 단추만 고친다. 지우면 전처럼 지금 시각으로 다시 채운다 */
+    const b=$("[data-act=eduStart]"),s=$("#eduSel");if(b)b.disabled=!(E.sel.size&&E.at);if(s)s.innerHTML=!E.at?"교육 일시를 입력하세요.":E.sel.size?`참석자 <b>${E.sel.size}명</b> 선택됨`:"참석자를 한 명 이상 체크하세요."}
   else if(k==="eAtt"||k==="eDept"){if(k==="eAtt"){const key=e.target.dataset.k;if(e.target.checked)E.sel.add(key);else E.sel.delete(key)}else{const d=e.target.dataset.d;for(const n of ROSTER[d]){if(e.target.checked)E.sel.add(d+"/"+n);else E.sel.delete(d+"/"+n)}}const y=window.scrollY;render();window.scrollTo(0,y)}
 });
 document.addEventListener("input",e=>{
@@ -2403,19 +2444,98 @@ document.addEventListener("input",e=>{
   if(e.target.dataset.in==="fText"){S.fText=e.target.value.trim();const pos=e.target.selectionStart;render();const el=$("#fText");if(el){el.focus();try{el.setSelectionRange(pos,pos)}catch(_){}}}
 });
 document.addEventListener("keydown",e=>{
-  if(e.key==="Escape"){if(document.querySelector(".ov"))closeDlg();else if(E.present)presentSet(false)}
+  if(e.key==="Escape"){if(document.querySelector(".ov")){closeDlg();refocus(null)}else if(E.present)presentSet(false)}
+  /* 확인 창이 떠 있으면 Tab이 창 안에서만 돈다 */
+  if(e.key==="Tab"){const ov=[...document.querySelectorAll(".ov")].pop();if(ov){const all=[...ov.querySelectorAll("button,a[href],input,select,textarea")].filter(x=>!x.disabled);let f=all.filter(x=>x.getClientRects().length);if(!f.length)f=all;
+    if(f.length){const i=f.indexOf(document.activeElement);if(e.shiftKey?i<=0:(i<0||i===f.length-1)){e.preventDefault();f[e.shiftKey?f.length-1:0].focus()}}}}
+  /* 관리자 탭: 방향키와 Home·End로 옮긴다 */
+  if(["ArrowRight","ArrowLeft","Home","End"].includes(e.key)&&e.target.matches&&e.target.matches("[role=tab]")){const tabs=[...e.target.parentElement.querySelectorAll("[role=tab]")],i=tabs.indexOf(e.target),j=e.key==="Home"?0:e.key==="End"?tabs.length-1:(i+(e.key==="ArrowRight"?1:-1)+tabs.length)%tabs.length;
+    if(j!==i){e.preventDefault();const k=focusKey(tabs[j]);tabs[j].click();const el=k&&document.querySelector(k);if(el)el.focus()}}
   if(S.view==="eduRun"&&S.adminIn&&!document.querySelector(".ov")&&!(e.target.matches&&e.target.matches("input,select,textarea"))){if(e.key==="ArrowRight"||e.key==="PageDown"){e.preventDefault();eduMove(1)}else if(e.key==="ArrowLeft"||e.key==="PageUp"){e.preventDefault();eduMove(-1)}
-    else if(E.present&&e.key===" "&&!(e.target.closest&&e.target.closest("button,a,[tabindex]"))){e.preventDefault();eduMove(e.shiftKey?-1:1)}}
+    else if(E.present&&e.key===" "&&!(KBNAV&&e.target.closest&&e.target.closest("button,a,[tabindex]"))){e.preventDefault();SPACE_EAT=true;eduMove(e.shiftKey?-1:1)}}
   if(e.key==="Enter"&&e.target.dataset.enter==="login")doLogin();
   if(e.key==="Enter"&&e.target.matches("tr.click"))e.target.click();
 });
+/* ---------- 키보드 이동: 화면을 다시 그린 뒤에도 선택 위치(초점)를 같은 단추로 되돌린다 ---------- */
+function focusKey(el){
+  if(!el||el===document.body||!el.closest||!el.closest("#app,#topRight"))return null;
+  const q=v=>String(v).replace(/["\\]/g,"\\$&");
+  if(el.id)return "#"+(window.CSS&&CSS.escape?CSS.escape(el.id):el.id);
+  const d=el.dataset||{};let s="";
+  for(const k of ["act","ch","v","i","m","id","k","d","n","p"])if(d[k]!=null)s+=`[data-${k}="${q(d[k])}"]`;
+  return s?el.tagName.toLowerCase()+s:null;
+}
+let FK=null,DLG_FK=null;   /* FK: 방금 누른 단추, DLG_FK: 닫힌 확인 창을 열었던 단추 */
+function refocus(key){
+  if(document.querySelector(".ov"))return;
+  const a=document.activeElement;
+  if(!(a&&a!==document.body&&document.contains(a))){
+    for(const k of [key,DLG_FK]){if(!k)continue;let el=null;try{el=document.querySelector(k)}catch(_){}
+      /* 이전·다음 단추가 끝에서 비활성이 되면 같은 줄의 쓸 수 있는 단추로 보낸다 */
+      if((!el||el.disabled)&&/\[data-act="(prev|next|eduPrev|eduNext)"\]/.test(k))el=document.querySelector(/edu/.test(k)?".snav .btn:not(:disabled)":".quiz-f .btn:not(:disabled)");
+      if(el&&!el.disabled){try{el.focus({preventScroll:true})}catch(_){}break}}
+  }
+  DLG_FK=null;
+}
+/* 누르기 직전에 선택 위치를 적어 두고(잡는 단계), 처리가 끝난 뒤 되돌린다(아래의 처리 손잡이보다 뒤에 등록한 손잡이) */
+for(const ev of ["click","change"])document.addEventListener(ev,e=>{FK=focusKey(document.activeElement)||focusKey(e.target&&e.target.closest?e.target.closest("[data-act],[data-ch]"):null)},true);
+/* 선택 위치는 키보드로 눌렀을 때만 되돌린다. 마우스·터치로 누른 뒤에 되돌리면, 방금 누른 단추가 Space·Enter에 다시 눌린다
+   (복수 선택 보기가 풀리거나, 발표 모드가 꺼진다). KB: 마지막 입력이 키보드였는지, KBNAV: Tab으로 단추를 고르는 중인지 */
+let KB=false,KBNAV=false,SPACE_EAT=false;
+document.addEventListener("keydown",e=>{KB=true;if(e.key==="Tab")KBNAV=true;if(e.key===" ")SPACE_EAT=false},true);
+for(const ev of ["pointerdown","mousedown","touchstart"])document.addEventListener(ev,()=>{KB=false;KBNAV=false},true);
+document.addEventListener("keyup",e=>{if(e.key===" "&&SPACE_EAT){SPACE_EAT=false;e.preventDefault()}},true);
+const byKey=e=>e.type==="click"?(e.detail===0||KB):KB;
+/* ---------- 같은 시험이 다른 창에도 열려 있을 때 ---------- */
+const STORE_OK=(()=>{try{localStorage.setItem("agm1.__t","1");localStorage.removeItem("agm1.__t");return true}catch(e){return false}})();
+/* 저장소에 있는 시험. 저장소를 못 쓰거나 읽지 못하면 undefined: 이때는 이 창의 시험을 건드리지 않는다 */
+function storedSes(){if(!STORE_OK)return undefined;try{const v=localStorage.getItem("agm1.session");return v==null?null:JSON.parse(v)}catch(e){return undefined}}
+/* 이 창이 풀고 있는 시험이 저장소에도 그대로 있는가 */
+function sessionLive(){const c=storedSes();return c===undefined||(!!c&&!!S.session&&c.start===S.session.start)}
+/* 답을 고치거나 제출하는 바로 그때: 다른 창이 더 새 내용을 저장해 두었으면 그것부터 받아 온다. 처리 중인 손잡이가 쥐고 있는 객체에 그대로 채워 넣는다 */
+function sessionSync(){
+  const c=storedSes(),s=S.session;if(!c||!s||c.start!==s.start||(c.rev||0)<=(s.rev||0))return false;
+  const qi=S.qi;for(const k of Object.keys(s))delete s[k];Object.assign(s,c);S.qi=qi;return true;
+}
+/* 다른 창에서 시작한 시험이 저장소에 있으면 새 시험을 만들지 않고 그 시험을 연다(풀던 시험을 덮어쓰지 않게) */
+function openStored(){
+  const c=storedSes();if(!c||S.session)return false;
+  closeDlg();S.session=c;S.qi=c.qi||0;S.dept=c.dept;S.name=c.name;S.exam=c.exam||"agm";setExam(S.exam);S.last=null;S.view="quiz";render();
+  openDlg(`<h2>풀던 시험을 엽니다</h2><p class="desc">이 브라우저에 ${esc(c.dept)} ${esc(c.name)} 님이 풀던 시험이 남아 있습니다. 새 시험은 이 시험을 제출하거나 그만둔 뒤에 시작할 수 있습니다.</p>
+    <div class="dlg-f"><button class="btn seed-action-button seed-action-button--variant_brandSolid seed-action-button--size_medium seed-action-button--layout_withText seed-action-button--size_medium-layout_withText" data-act="dlgClose">확인</button></div>`);
+  return true;
+}
+/* 이 창이 풀던 시험이 다른 창에서 끝났다: 제출됐으면 그 결과를, 그만뒀으면 첫 화면을, 새로 시작했으면 그 시험을 보여 준다 */
+function sessionGone(){
+  const old=S.session,inQuiz=S.view==="quiz";clearInterval(tick);tick=null;S.session=null;
+  if(!inQuiz)return;   /* 응시 화면이 아니면(관리자 화면) 화면은 그대로 둔다 */
+  closeDlg();
+  const cur=store.get("session",null);
+  if(cur){S.session=cur;S.qi=cur.qi||0;S.dept=cur.dept;S.name=cur.name;S.exam=cur.exam||"agm";setExam(S.exam);S.last=null;S.view="quiz";render();toast("다른 창에서 새로 시작한 시험으로 바꿨습니다");return}
+  const rec=old?rawRecords().filter(r=>r.dept===old.dept&&r.name===old.name&&r.start===old.start).pop():null;
+  if(rec){S.last=rec;S.view="result";render();toast("다른 창에서 제출되었습니다")}
+  else{S.last=null;S.dept="";S.name="";S.exam="";S.view="home";render();toast("다른 창에서 응시를 그만두었습니다")}
+}
+/* 다른 창에서 저장소가 바뀌었을 때, 그리고 이 창으로 돌아왔을 때: 저장소의 내용에 맞춘다 */
+function sessionRefresh(){
+  if(!S.session)return;
+  const cur=storedSes();if(cur===undefined)return;
+  if(!cur||cur.start!==S.session.start){sessionGone();return}
+  if((cur.rev||0)<(S.session.rev||0))return;   /* 이 창의 내용이 더 새롭다(저장에 실패한 적이 있는 경우): 그대로 둔다 */
+  const qi=S.qi;S.session=cur;S.qi=qi;   /* 같은 응시: 다른 창에서 고른 답을 받아 온다. 보고 있던 문항은 그대로 둔다 */
+  if(S.view==="quiz"&&!document.querySelector(".ov")){const y=window.scrollY,k=focusKey(document.activeElement);$("#app").innerHTML=vQuiz();startTick();window.scrollTo(0,y);refocus(k)}
+}
+window.addEventListener("storage",e=>{if(e.key===null||e.key==="agm1.session")sessionRefresh()});
+window.addEventListener("pageshow",e=>{if(e.persisted)sessionRefresh()});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)sessionRefresh()});
 function doLogin(){const v=$("#pw").value;if(v===CFG.adminPw){S.adminIn=true;render()}else{$("#pwErr").textContent="비밀번호가 맞지 않습니다. 다시 입력하세요."}}
 document.addEventListener("click",e=>{
   const t=e.target.closest("[data-act]");if(!t)return;
   const a=t.dataset.act,ses=S.session;
+  if(ses&&S.view==="quiz"){if(!sessionLive()){sessionGone();return}sessionSync()}   /* 다른 창에서 이미 끝난 시험이면 그 결과로 넘어가고, 다른 창에서 답을 더 골랐으면 그것부터 받아 온다(이 창의 옛 답으로 덮어쓰지 않게) */
   if(a==="ovClose"){if(e.target===t)closeDlg();return}
   if(a==="pickExam"){if(t.disabled)return;S.exam=t.dataset.v;const y=window.scrollY;render();window.scrollTo(0,y);return}
-  if(a==="start"){if(!canStart().ok)return;const ex=EXAMS[S.exam];
+  if(a==="start"){if(openStored())return;if(!canStart().ok)return;const ex=EXAMS[S.exam];
     openDlg(`<h2>응시 안내</h2><p class="desc">${esc(S.dept)} · ${esc(S.name)} · ${esc(ex.title)}</p>
       <ul class="guide"><li>문항은 모두 <b>${ex.q.length}문항</b>이고 제한 시간은 <b>${ex.minutes}분</b>입니다.</li>
       <li>확인을 누르면 바로 시간이 흐르기 시작합니다.</li>
@@ -2425,7 +2545,7 @@ document.addEventListener("click",e=>{
       <li>100점 만점에 ${CFG.pass}점 이상이면 합격입니다. 재응시는 관리자가 허용한 경우에만 가능합니다.</li></ul>
       <div class="dlg-f"><button class="btn out seed-action-button seed-action-button--variant_neutralWeak seed-action-button--size_medium seed-action-button--layout_withText seed-action-button--size_medium-layout_withText" data-act="dlgClose">취소</button><button class="btn seed-action-button seed-action-button--variant_brandSolid seed-action-button--size_medium seed-action-button--layout_withText seed-action-button--size_medium-layout_withText" data-act="startGo">확인</button></div>`);
     const b=document.querySelector('.dlg [data-act=startGo]');if(b)b.focus()}
-  else if(a==="retryAsk"){
+  else if(a==="retryAsk"){if(openStored())return;
     const m=rawRecords().find(r=>r.id===t.dataset.id&&isMain(r));if(!m)return;const c=chain(m);if(!c.left)return;
     openDlg(`<h2>오답 재응시 안내</h2><p class="desc">${esc(m.dept)} · ${esc(m.name)} · ${esc(EXAMS[exOf(m)].title)} · 오답 재응시 ${c.next}회차</p>
       <ul class="guide"><li>이전에 틀린 <b>${c.left}개</b>만 다시 풉니다. 제한 시간은 <b>${retryMinutes(c.remain)}분</b>입니다.</li>
@@ -2434,9 +2554,9 @@ document.addEventListener("click",e=>{
       <li>본시험 점수와 합격 여부는 바뀌지 않습니다. 재응시 결과는 따로 기록됩니다.</li></ul>
       <div class="dlg-f"><button class="btn out seed-action-button seed-action-button--variant_neutralWeak seed-action-button--size_medium seed-action-button--layout_withText seed-action-button--size_medium-layout_withText" data-act="dlgClose">취소</button><button class="btn seed-action-button seed-action-button--variant_brandSolid seed-action-button--size_medium seed-action-button--layout_withText seed-action-button--size_medium-layout_withText" data-act="retryGo" data-id="${esc(m.id)}">확인</button></div>`);
     const b=document.querySelector('.dlg [data-act=retryGo]');if(b)b.focus()}
-  else if(a==="retryGo"){closeDlg();const m=rawRecords().find(r=>r.id===t.dataset.id&&isMain(r));if(!m)return;const c=chain(m);if(!c.left)return;
+  else if(a==="retryGo"){closeDlg();if(openStored())return;const m=rawRecords().find(r=>r.id===t.dataset.id&&isMain(r));if(!m)return;const c=chain(m);if(!c.left)return;
     S.dept=m.dept;S.name=m.name;S.exam=exOf(m);S.session=newSession({base:m.id,round:c.next,remain:c.remain});S.qi=0;S.last=null;saveSes();S.view="quiz";render()}
-  else if(a==="startGo"){closeDlg();if(!canStart().ok)return;S.session=newSession();S.qi=0;S.last=null;saveSes();S.view="quiz";render()}
+  else if(a==="startGo"){closeDlg();if(openStored())return;if(!canStart().ok)return;S.session=newSession();S.qi=0;S.last=null;saveSes();S.view="quiz";render()}
   else if(a==="pick"){ses.answers[ses.order[S.qi]]=t.dataset.v;saveSes();const y=window.scrollY;$("#app").innerHTML=vQuiz();startTick();window.scrollTo(0,y)}
   else if(a==="mtoggle"){const id=ses.order[S.qi],cur=(ses.answers[id]||[]).slice(),i=cur.indexOf(t.dataset.v);if(i<0)cur.push(t.dataset.v);else cur.splice(i,1);ses.answers[id]=cur;saveSes();const y=window.scrollY;$("#app").innerHTML=vQuiz();startTick();window.scrollTo(0,y)}
   else if(a==="mpick"){ses.matrix[t.dataset.m]=t.dataset.v;saveSes();const y=window.scrollY;$("#app").innerHTML=vQuiz();startTick();window.scrollTo(0,y)}
@@ -2457,16 +2577,16 @@ document.addEventListener("click",e=>{
     openDlg(`<div class="chips"><span class="${bdg(x.end?"mut":"ok")}">${x.end?"종료":"진행 중"}</span><span class="badge seed-badge__root seed-badge__root--size_large seed-badge__root--variant_outline seed-badge__root--tone_neutral seed-badge__root--tone_neutral-variant_outline">${esc((COURSES[x.course]||{title:x.course}).title)}</span></div>
       <h2>${fmtDT(x.at)} 교육 · 참석 ${x.att.length}명</h2><p class="desc">시작 ${fmtDT(x.start)}${x.end?" · 종료 "+fmtDT(x.end):""}</p>
       <div class="tw"><table><thead><tr><th>소속</th><th>참석</th><th>참석자</th><th>불참자</th></tr></thead><tbody>${attByDept(x).map(g=>`<tr><td><b>${esc(g.d)}</b></td><td>${g.inn.length} / ${g.inn.length+g.out.length}명</td><td class="wrapc">${g.inn.length?g.inn.map(esc).join(", "):'<span class="small">없음</span>'}</td><td class="wrapc">${g.out.length?g.out.map(esc).join(", "):'<span class="small">없음</span>'}</td></tr>`).join("")}</tbody></table></div>
-      <div class="dlg-f"><button class="btn out seed-action-button seed-action-button--variant_neutralWeak seed-action-button--size_medium seed-action-button--layout_withText seed-action-button--size_medium-layout_withText" data-act="askEduDel" data-id="${esc(x.id)}">이 이력 삭제</button>${x.end?"":`<button class="btn out seed-action-button seed-action-button--variant_neutralWeak seed-action-button--size_medium seed-action-button--layout_withText seed-action-button--size_medium-layout_withText" data-act="eduResume" data-id="${esc(x.id)}">이어서 진행</button>`}<button class="btn seed-action-button seed-action-button--variant_brandSolid seed-action-button--size_medium seed-action-button--layout_withText seed-action-button--size_medium-layout_withText" data-act="dlgClose">닫기</button></div>`,true)}
+      <div class="dlg-f"><button class="btn out seed-action-button seed-action-button--variant_neutralWeak seed-action-button--size_medium seed-action-button--layout_withText seed-action-button--size_medium-layout_withText" data-act="askEduDel" data-danger data-id="${esc(x.id)}">이 이력 삭제</button>${x.end?"":`<button class="btn out seed-action-button seed-action-button--variant_neutralWeak seed-action-button--size_medium seed-action-button--layout_withText seed-action-button--size_medium-layout_withText" data-act="eduResume" data-id="${esc(x.id)}">이어서 진행</button>`}<button class="btn seed-action-button seed-action-button--variant_brandSolid seed-action-button--size_medium seed-action-button--layout_withText seed-action-button--size_medium-layout_withText" data-act="dlgClose">닫기</button></div>`,true)}
   else if(a==="eduResume"){store.set("eduActive",t.dataset.id);E.preview=false;closeDlg();S.view="eduRun";render()}
   else if(a==="askEduDel"){const id=t.dataset.id;closeDlg();openDlg(`<h2>이 교육 이력을 삭제할까요?</h2><p class="desc">교육 일시와 참석자 기록이 지워지며 되돌릴 수 없습니다.</p><div class="dlg-f"><button class="btn out seed-action-button seed-action-button--variant_neutralWeak seed-action-button--size_medium seed-action-button--layout_withText seed-action-button--size_medium-layout_withText" data-act="dlgClose">취소</button><button class="btn seed-action-button seed-action-button--variant_criticalSolid seed-action-button--size_medium seed-action-button--layout_withText seed-action-button--size_medium-layout_withText" data-act="eduDel" data-id="${esc(id)}">삭제</button></div>`)}
   else if(a==="eduDel"){const id=t.dataset.id;store.set("trainings",trainings().filter(x=>x.id!==id));if(store.get("eduActive",null)===id)store.del("eduActive");closeDlg();render();toast("교육 이력을 삭제했습니다")}
-  else if(a==="eduCh"){if(t.disabled)return;if(E.present)E.tocOpen=false;eduGo(t.dataset.v,0)}
+  else if(a==="eduCh"){if(t.disabled)return;E.tocOpen=false;eduGo(t.dataset.v,0)}
   else if(a==="eduPrev")eduMove(-1);
   else if(a==="eduNext")eduMove(1);
   else if(a==="sq"){E.qa[E.ch+"/"+E.si]=+t.dataset.i;const y=window.scrollY,s0=$("#stage"),sy=s0?s0.scrollTop:0;$("#app").innerHTML=vEduRun();window.scrollTo(0,y);eduFit();const s1=$("#stage");if(s1&&sy)s1.scrollTop=sy}
   else if(a==="eduFull")presentSet(!E.present);
-  else if(a==="eduToc"){E.tocOpen=!E.tocOpen;$("#app").innerHTML=vEduRun();eduFit()}
+  else if(a==="eduToc"){E.tocOpen=!E.tocOpen;$("#app").innerHTML=vEduRun();eduFit();if(E.tocOpen&&!E.present)window.scrollTo(0,0)}
   else if(a==="eduPreview"){E.preview=true;E.ch="";E.si=0;E.qa={};S.view="eduRun";render()}
   else if(a==="eduPrevClose"){E.preview=false;S.view="edu";render()}
   else if(a==="eduAtt"){const x=activeTraining();if(!x)return;openDlg(`<h2>참석자 ${x.att.length}명</h2><p class="desc">교육 일시 ${fmtDT(x.at)} · 시작 ${fmtDT(x.start)}</p><div class="tw"><table><thead><tr><th>소속</th><th>참석</th><th>참석자</th></tr></thead><tbody>${attByDept(x).map(g=>`<tr><td><b>${esc(g.d)}</b></td><td>${g.inn.length} / ${g.inn.length+g.out.length}명</td><td class="wrapc">${g.inn.length?g.inn.map(esc).join(", "):'<span class="small">없음</span>'}</td></tr>`).join("")}</tbody></table></div><div class="dlg-f"><button class="btn seed-action-button seed-action-button--variant_brandSolid seed-action-button--size_medium seed-action-button--layout_withText seed-action-button--size_medium-layout_withText" data-act="dlgClose">닫기</button></div>`,true)}
@@ -2505,7 +2625,7 @@ document.addEventListener("click",e=>{
       <h2>${esc(r.name)} · ${esc(r.dept)} · ${r.score}점</h2><p class="desc">시작 ${fmtDT(r.start)} · 제출 ${fmtDT(r.end)} · 소요 ${fmtDur(r.dur)}</p>
       ${(c=>`<div class="alert seed-callout__root seed-callout__root--tone_neutral"><b>오답 재응시 ${c.rs.length?c.rs.length+"회":"기록 없음"} · 남은 오답 ${c.left}개</b>${c.rs.map(x=>`<span>${x.round}회차 (${fmtDT(x.end)}): ${x.total}개 중 ${x.correct}개 정답, 남은 오답 ${x.remain.qids.length+x.remain.mitems.length}개</span>`).join("")}</div>`)(chain(r))}
       ${reviewBox(r)}
-      <div class="dlg-f"><button class="btn out seed-action-button seed-action-button--variant_neutralWeak seed-action-button--size_medium seed-action-button--layout_withText seed-action-button--size_medium-layout_withText" data-act="askDelOne" data-id="${esc(r.id)}">이 기록 삭제</button>${r.sample?"":`<button class="btn out seed-action-button seed-action-button--variant_neutralWeak seed-action-button--size_medium seed-action-button--layout_withText seed-action-button--size_medium-layout_withText" data-act="retake" data-k="${esc(key)}">${rt[key]?"재응시 허용 취소":"재응시 허용"}</button>`}<button class="btn seed-action-button seed-action-button--variant_brandSolid seed-action-button--size_medium seed-action-button--layout_withText seed-action-button--size_medium-layout_withText" data-act="dlgClose">닫기</button></div>`,true)}
+      <div class="dlg-f"><button class="btn out seed-action-button seed-action-button--variant_neutralWeak seed-action-button--size_medium seed-action-button--layout_withText seed-action-button--size_medium-layout_withText" data-act="askDelOne" data-danger data-id="${esc(r.id)}">이 기록 삭제</button>${r.sample?"":`<button class="btn out seed-action-button seed-action-button--variant_neutralWeak seed-action-button--size_medium seed-action-button--layout_withText seed-action-button--size_medium-layout_withText" data-act="retake" data-k="${esc(key)}">${rt[key]?"재응시 허용 취소":"재응시 허용"}</button>`}<button class="btn seed-action-button seed-action-button--variant_brandSolid seed-action-button--size_medium seed-action-button--layout_withText seed-action-button--size_medium-layout_withText" data-act="dlgClose">닫기</button></div>`,true)}
   else if(a==="retake"){const rt=store.get("retake",{}),k=t.dataset.k;if(rt[k])delete rt[k];else rt[k]=true;store.set("retake",rt);closeDlg();render();toast(rt[k]?"재응시를 허용했습니다":"재응시 허용을 취소했습니다")}
   else if(a==="dlCsv"&&!IN_VIEWER){try{const u=URL.createObjectURL(new Blob(["\ufeff"+csv()],{type:"text/csv;charset=utf-8"}));const l=document.createElement("a");l.href=u;l.download="agm-test-1-results.csv";document.body.appendChild(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(u),1000);toast("CSV 파일을 내려받았습니다")}catch(_){toast("내려받기에 실패했습니다")}}
   else if(a==="copyCsv"||a==="dlCsv"){const text=csv();
@@ -2514,6 +2634,7 @@ document.addEventListener("click",e=>{
     <div class="dlg-f"><button class="btn out seed-action-button seed-action-button--variant_neutralWeak seed-action-button--size_medium seed-action-button--layout_withText seed-action-button--size_medium-layout_withText" data-act="dlgClose">취소</button><button class="btn seed-action-button seed-action-button--variant_criticalSolid seed-action-button--size_medium seed-action-button--layout_withText seed-action-button--size_medium-layout_withText" data-act="reset">초기화</button></div>`)}
   else if(a==="reset"){store.del("records");store.del("retake");store.del("session");SEL.clear();S.session=null;S.last=null;closeDlg();render();toast("응시 기록을 초기화했습니다")}
 });
+for(const ev of ["click","change"])document.addEventListener(ev,e=>{if(byKey(e))refocus(FK);else DLG_FK=null});   /* 처리가 끝난 뒤 선택 위치를 되돌린다(키보드로 누른 경우만) */
 route();
 hotBoot();
 </script>
