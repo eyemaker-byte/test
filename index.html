@@ -2059,7 +2059,7 @@ function timeWarn(left){
   const ses=S.session;if(!ses||left<=0)return;
   const total=Math.round((ses.endAt-ses.start)/1000),w=ses.warn||(ses.warn={});let hit=0,marked=false;
   for(const t of [600,300,60]){if(left<=t&&!w[t]&&total>t+30){w[t]=1;marked=true;if(left>t-20)hit=t}}
-  if(marked)saveSes();
+  if(marked){const cur=store.get("session",null);if(cur&&cur.start===ses.start){cur.warn=Object.assign({},cur.warn,w);store.set("session",cur)}}  /* 다른 창에서 고른 답을 덮어쓰지 않도록 알림 표시만 합쳐서 저장한다 */
   if(hit)toast(`남은 시간 ${hit/60}분입니다`);
 }
 function submit(auto){
